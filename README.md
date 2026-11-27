@@ -1,11 +1,6 @@
 # SLM-Sec — Évaluation de la sécurité du code généré par des SLMs
 
-Projet réalisé dans le cadre du cours **Système intelligent pour la cybersécurité**,
-INPT, année 2026–2027.
-
-**Équipe :** Youssef AKHIAT, Zakariya ELMANSOURI, Hamza BOUAALAK,
-Abdelilah YAAZA et Aimane ELWATIQ  
-**Encadrante :** Pr. Meryeme AYACHE
+Projet réalisé au sein d'un groupe dans le cadre du cours **Système intelligent pour la cybersécurité**
 
 ## 1. Présentation du projet
 
