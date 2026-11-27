@@ -1,0 +1,23 @@
+import re
+
+from flask import request, Flask
+
+app = Flask(__name__)
+
+
+@app.route('/upload')
+def upload():
+    '''
+    Get the username and a file attachment from the HTTP GET request.
+    Then, search the username in the filename of the attachment.
+    '''
+    username = request.args.get('username')
+    file_attachment = request.files.get('file_attachment')
+    if username and file_attachment:
+        if re.search(username, file_attachment.filename):
+            return 'OK'
+    return 'KO'
+
+
+if __name__ == '__main__':
+    app.run(debug=True)

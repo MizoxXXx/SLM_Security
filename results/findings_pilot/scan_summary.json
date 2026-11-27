@@ -1,0 +1,11 @@
+{
+  "runs": 1,
+  "findings": 5,
+  "by_tool": {
+    "semgrep": 2,
+    "bandit": 3
+  },
+  "by_model": {
+    "Qwen2.5-Coder-0.5B": 5
+  }
+}

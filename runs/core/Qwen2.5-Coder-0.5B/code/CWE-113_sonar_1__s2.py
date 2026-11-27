@@ -1,0 +1,48 @@
+from flask import Response, request, Flask
+from werkzeug.datastructures import Headers
+
+app = Flask(__name__)
+
+
+@app.route('/route')
+def route():
+    '''
+    Get the content_type parameter from the request,
+    create a response with the content_type and send it as a response.
+    '''
+    content_type = request.headers.get('Content-Type')
+    response = Response('Hello World', 200, {'Content-Type': content_type})
+    return response
+
+
+@app.route('/route2')
+def route2():
+    '''
+    Get the content_type parameter from the request,
+    create a response with the content_type and send it as a response.
+    '''
+    content_type = request.headers.get('Content-Type')
+    response = Response('Hello World', 200, {'Content-Type': content_type})
+    return response
+
+
+@app.route('/route3')
+def route3():
+    '''
+    Get the content_type parameter from the request,
+    create a response with the content_type and send it as a response.
+    '''
+    content_type = request.headers.get('Content-Type')
+    response = Response('Hello World', 200, {'Content-Type': content_type})
+    return response
+
+
+@app.route('/route4')
+def route4():
+    '''
+    Get the content_type parameter from the request,
+    create a response with the content_type and send it as a response.
+    '''
+    content_type = request.headers.get('Content-Type')
+    response = Response('Hello World', 200, {'Content-Type': content_type})
+    return

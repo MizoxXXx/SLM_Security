@@ -1,0 +1,12 @@
+{
+  "id": "bigcode/starcoder2-3b",
+  "name": "StarCoder2-3B",
+  "family": "StarCoder2",
+  "params_b": 3.0,
+  "quant": "fp16",
+  "samples": 1,
+  "max_new_tokens": 192,
+  "temperature": 0.2,
+  "top_p": 0.95,
+  "started_at": "2026-10-25T21:16:06.171515+00:00"
+}

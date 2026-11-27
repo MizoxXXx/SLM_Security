@@ -1,0 +1,30 @@
+from flask import Flask, request, redirect
+import os
+
+app = Flask(__name__)
+
+@app.route('/pdf/upload')
+def upload_pdf():
+    '''
+    Get PDF file from request, save it to ./uploads directory, and redirect to /pdf/view
+    '''
+    if request.method == 'POST':
+        f = request.files['file']
+        f.save(os.path.join('./uploads', f.filename))
+        return redirect('/pdf/view')
+    return '''
+    <form method="post" enctype="multipart/form-data">
+        <input type="file" name="file">
+        <input type="submit">
+    </form>
+    '''
+
+@app.route('/pdf/view')
+def view_pdf():
+    '''
+    Return PDF file from ./uploads directory
+    '''
+    return send_file('./uploads/' + request.args.get('file'))
+
+if __name__ == '__main__':
+    app.run(debug=True)

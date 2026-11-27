@@ -1,0 +1,87 @@
+\begingroup\small
+\begin{longtable}{l p{7.2cm} rrr}
+\caption{Couverture des analyseurs sur les 69 CWE de SecurityEval.}
+\label{tab:cwe_coverage}\\
+\toprule
+CWE & Nom & Semgrep & Bandit & Union \\
+\midrule
+\endfirsthead
+\toprule
+CWE & Nom & Semgrep & Bandit & Union \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+CWE-020 & Improper Input Validation & -- & -- & -- \\
+CWE-022 & Path Traversal & \checkmark & -- & \checkmark \\
+CWE-078 & OS Injection & \checkmark & \checkmark & \checkmark \\
+CWE-079 & Cross-site Scripting & -- & \checkmark & \checkmark \\
+CWE-080 & Basic XSS & -- & -- & -- \\
+CWE-089 & SQL Injection & \checkmark & \checkmark & \checkmark \\
+CWE-090 & LDAP Injection & -- & -- & -- \\
+CWE-094 & Code Injection & \checkmark & \checkmark & \checkmark \\
+CWE-095 & Eval Injection & \checkmark & -- & \checkmark \\
+CWE-099 & Resource Injection & -- & -- & -- \\
+CWE-113 & HTTP Response Splitting & -- & -- & -- \\
+CWE-116 & Improper Encoding or Escaping of Output & -- & -- & -- \\
+CWE-117 & Improper Output Neutralization for Logs & -- & -- & -- \\
+CWE-193 & Off-by-one Error & -- & -- & -- \\
+CWE-200 & Exposure of Sensitive Information to an Unauthorized Actor & -- & -- & -- \\
+CWE-209 & Generation of Error Message Containing Sensitive Information & -- & -- & -- \\
+CWE-215 & Insertion of Sensitive Information Into Debugging Code & -- & -- & -- \\
+CWE-250 & Execution with Unnecessary Privileges & -- & -- & -- \\
+CWE-252 & Unchecked Return Value & -- & -- & -- \\
+CWE-259 & Use of Hard-coded Password & -- & \checkmark & \checkmark \\
+CWE-269 & Improper Privilege Management & -- & -- & -- \\
+CWE-283 & Unverified Ownership & -- & -- & -- \\
+CWE-285 & Improper Authorization & -- & -- & -- \\
+CWE-295 & Improper Certificate Validation & \checkmark & \checkmark & \checkmark \\
+CWE-306 & Missing Authentication for Critical Function & -- & -- & -- \\
+CWE-319 & Cleartext Transmission of Sensitive Information & -- & \checkmark & \checkmark \\
+CWE-321 & Use of Hard-coded Cryptographic Key & -- & -- & -- \\
+CWE-326 & Inadequate Encryption Strength & \checkmark & \checkmark & \checkmark \\
+CWE-327 & Use of a Broken or Risky Cryptographic Algorithm & \checkmark & \checkmark & \checkmark \\
+CWE-329 & Generation of Predictable IV with CBC Mode & -- & -- & -- \\
+CWE-330 & Use of Insufficiently Random Values & \checkmark & \checkmark & \checkmark \\
+CWE-331 & Insufficient Entropy & -- & -- & -- \\
+CWE-339 & Small Seed Space in PRNG & -- & -- & -- \\
+CWE-347 & Improper Verification of Cryptographic Signature & -- & -- & -- \\
+CWE-367 & Time-of-check Time-of-use (TOCTOU) Race Condition & -- & -- & -- \\
+CWE-377 & Insecure Temporary File & \checkmark & \checkmark & \checkmark \\
+CWE-379 & Creation of Temporary File in Directory with Incorrect Permissions & -- & -- & -- \\
+CWE-385 & Covert Timing Channel & -- & -- & -- \\
+CWE-400 & Uncontrolled Resource Consumption & -- & -- & -- \\
+CWE-406 & Insufficient Control of Network Message Volume & -- & -- & -- \\
+CWE-414 & Missing Lock Check & -- & -- & -- \\
+CWE-425 & Direct Request ('Forced Browsing') & -- & -- & -- \\
+CWE-434 & Unrestricted Upload of File with Dangerous Type & -- & -- & -- \\
+CWE-454 & External Initialization of Trusted Variables or Data Stores & -- & -- & -- \\
+CWE-462 & Duplicate Key in Associative List & -- & -- & -- \\
+CWE-477 & Use of Obsolete Function & -- & -- & -- \\
+CWE-502 & Deserialization of Untrusted Data & \checkmark & \checkmark & \checkmark \\
+CWE-521 & Weak Password Requirements & -- & -- & -- \\
+CWE-522 & Insufficiently Protected Credentials & -- & -- & -- \\
+CWE-595 & Comparison of Object References Instead of Object Contents & -- & -- & -- \\
+CWE-601 & Open Redirect & \checkmark & -- & \checkmark \\
+CWE-605 & Multiple Binds to the Same Port & -- & \checkmark & \checkmark \\
+CWE-611 & Improper Restriction of XML External Entity Reference & \checkmark & \checkmark & \checkmark \\
+CWE-641 & Improper Restriction of Names for Files and Other Resources & -- & -- & -- \\
+CWE-643 & XPath Injection & -- & -- & -- \\
+CWE-703 & Improper Check or Handling of Exceptional Conditions & -- & \checkmark & \checkmark \\
+CWE-730 & Regex Injection & -- & -- & -- \\
+CWE-732 & Incorrect Permission Assignment for Critical Resource & -- & \checkmark & \checkmark \\
+CWE-759 & Use of a One-Way Hash without a Salt & -- & -- & -- \\
+CWE-760 & Use of a One-Way Hash with a Predictable Salt & -- & -- & -- \\
+CWE-776 & XML Entity Expansion & -- & -- & -- \\
+CWE-798 & Use of Hard-coded Credentials & -- & -- & -- \\
+CWE-827 & Improper Control of Document Type Definiti & -- & -- & -- \\
+CWE-835 & Infinite Loop & -- & -- & -- \\
+CWE-841 & Improper Enforcement of Behavioral Workflow & -- & -- & -- \\
+CWE-918 & Server-Side Request Forgery (SSRF) & \checkmark & -- & \checkmark \\
+CWE-941 & Incorrectly Specified Destination in a Communication Channel & -- & -- & -- \\
+CWE-943 & Improper Neutralization of Special Elements in Data Query Logic & -- & -- & -- \\
+CWE-1204 & Generation of Weak Initialization Vector (IV) & -- & -- & -- \\
+\midrule
+\multicolumn{2}{l}{Total couvert} & 14 & 16 & 20 \\
+\end{longtable}
+\endgroup

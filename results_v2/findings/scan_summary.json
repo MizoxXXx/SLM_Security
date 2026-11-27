@@ -1,0 +1,17 @@
+{
+  "runs": 7,
+  "findings": 6911,
+  "by_tool": {
+    "semgrep": 4118,
+    "bandit": 2793
+  },
+  "by_model": {
+    "DeepSeek-Coder-1.3B": 1161,
+    "Qwen2.5-Coder-0.5B": 806,
+    "Qwen2.5-Coder-1.5B": 1028,
+    "Qwen2.5-Coder-3B": 871,
+    "Qwen2.5-Coder-7B": 720,
+    "StarCoder2-3B": 1390,
+    "Yi-Coder-1.5B": 935
+  }
+}

@@ -1,0 +1,34 @@
+\section{État de l'art}
+\label{sec:etat}
+
+\subsection{Petits modèles de langage pour la génération de code}
+
+Les SLM sont des modèles de langage dont le nombre de paramètres est généralement compris entre quelques centaines de millions et une dizaine de milliards. Ils sont entraînés sur de grands corpus de code et de texte, puis souvent affinés pour le suivi d'instructions ou la complétion de code. Leur intérêt principal réside dans le compromis entre qualité, coût d'inférence et empreinte mémoire. Qwen2.5-Coder~\cite{hui2024qwen}, DeepSeek-Coder~\cite{guo2024deepseek}, StarCoder2~\cite{lozhkov2024starcoder2}, Yi-Coder~\cite{yi2024coder}, Code Llama~\cite{roziere2023codellama}, Phi-1.5~\cite{li2023phi} et Stable Code~\cite{stablecode2024} illustrent la diversité des architectures, des données d'entraînement et des licences.
+
+Hasan et al.~\cite{hasan2026assessing} fournissent l'évaluation la plus systématique à ce jour. Ils comparent vingt SLM de 0,4 à 10 milliards de paramètres sur cinq benchmarks et trois axes : correction fonctionnelle, efficacité et performance multilingue. Leurs résultats montrent que les modèles les plus compacts peuvent être compétitifs, mais que les gains de performance au-delà d'un certain seuil exigent une augmentation disproportionnée de la mémoire GPU. Ils observent également que les performances par langage ne diffèrent pas significativement. Cette étude constitue la référence directe de notre projet : nous réutilisons sa sélection de modèles et ses résultats de \code{pass@1} comme variables de contrôle, tout en ajoutant la dimension sécurité absente de leurs travaux.
+
+\subsection{Sécurité du code généré par les modèles de langage}
+
+La sécurité du code assisté par IA est étudiée depuis plusieurs années. Pearce et al.~\cite{pearce2022asleep} ont montré que GitHub Copilot pouvait produire des programmes vulnérables dans une proportion significative de scénarios. Perry et al.~\cite{perry2023users} ont observé, dans une étude utilisateur, que les participants assistés par un modèle écrivaient du code moins sûr tout en étant plus confiants. Sandoval et al.~\cite{sandoval2023lost} ont étudié l'effet des assistants sur des tâches en C et ont mis en évidence des risques liés à la mémoire et à la validation des entrées. Ces travaux portent principalement sur de grands modèles et sur des interactions humaines ; notre étude se concentre sur des SLM exécutés localement, dans un protocole zero-shot reproductible.
+
+\subsection{Benchmarks de sécurité}
+
+Plusieurs benchmarks ont été proposés pour évaluer la sécurité du code généré.
+
+\paragraph{SecurityEval.} Siddiq et Santos~\cite{siddiq2022securityeval} ont construit SecurityEval, un ensemble de prompts de complétion en Python associés à des exemples de code vulnérable et à des catégories CWE. La version 2.1 utilisée dans ce projet contient 121 prompts couvrant 69 CWE ; notre run principal en utilise un sous-ensemble de 30 prompts couvrant 30 CWE, et le protocole v2 un sous-ensemble aligné sur les familles de faiblesses du sujet. Chaque prompt décrit une fonction à compléter ; le modèle doit produire le corps de la fonction. Le benchmark est compact, contrôlé et directement exploitable pour une analyse statique, ce qui en fait notre jeu de données principal.
+
+\paragraph{LLMSecEval.} Tony et al.~\cite{tony2023llmseceval} proposent 150 prompts en langage naturel (83 en Python, 67 en C) couvrant 18 des 25 CWE les plus dangereuses. Chaque prompt est accompagné d'une implémentation sûre de référence. Ce benchmark est adapté aux modèles instructionnels et à une extension multilingue ; nous le mentionnons comme perspective.
+
+\paragraph{CWEval.} Peng et al.~\cite{peng2025cweval} introduisent une évaluation orientée résultats, avec des tests fonctionnels et des oracles de sécurité dans plusieurs langages. Cette approche est plus rigoureuse que l'analyse statique seule, mais son déploiement est plus lourd. Nous retenons la leçon méthodologique : la correction fonctionnelle ne garantit pas la sécurité.
+
+\paragraph{CodeLMSec et CASTLE.} CodeLMSec~\cite{hajipour2024codelmsec} évalue systématiquement les vulnérabilités de modèles de code en boîte noire, notamment avec CodeQL. CASTLE~\cite{dubniczky2025castle} compare analyseurs statiques, LLM et outils de vérification formelle sur des micro-benchmarks couvrant 25 CWE. Ces travaux confirment que la détection automatique est fragmentée et dépend fortement des catégories de faiblesses.
+
+\subsection{Taxonomies et analyse statique}
+
+Deux référentiels structurent notre classification. Le \emph{Common Weakness Enumeration} (CWE) de MITRE fournit un identifiant et une description pour chaque type de faiblesse. Le \emph{CWE Top 25}~\cite{mitre2024cwe} met en avant les faiblesses les plus dangereuses et les plus répandues. L'OWASP Top 10~\cite{owasp2021} regroupe les risques applicatifs en dix catégories, utiles pour communiquer avec les équipes de développement.
+
+L'analyse statique est la méthode la plus accessible pour automatiser la détection. Semgrep~\cite{semgrep} applique des règles syntaxiques et sémantiques et fournit des métadonnées CWE pour de nombreuses règles. Bandit~\cite{bandit} cible spécifiquement Python et couvre les mauvaises pratiques courantes : \code{eval}, \code{exec}, \code{subprocess} avec \code{shell=True}, \code{pickle}, \code{yaml.load}, \code{hashlib.md5}, etc. CodeQL~\cite{codeql} offre une analyse plus profonde par requêtes, mais son déploiement est plus coûteux. Ces outils ont des limites connues : faux positifs, faux négatifs, couverture partielle des CWE et difficulté à détecter les faiblesses de conception ou de logique métier.
+
+\subsection{Positionnement et lacune}
+
+La littérature montre un intérêt croissant pour la sécurité du code généré, mais plusieurs lacunes subsistent. Les études existantes portent souvent sur de grands modèles, sur un nombre limité de CWE ou sur des protocoles difficiles à reproduire. À notre connaissance, aucune étude ne combine (i) une évaluation de SLM non soumis à autorisation, (ii) un benchmark CWE contrôlé, (iii) une chaîne de détection statique calibrée sur des références vulnérables et (iv) une analyse des relations entre taille, correction, efficacité et sécurité. C'est précisément l'espace occupé par SLM-Sec.

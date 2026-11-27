@@ -1,0 +1,93 @@
+\section{Méthodologie}
+\label{sec:methodologie}
+
+\subsection{Questions de recherche et hypothèses}
+
+L'étude est structurée autour de quatre questions de recherche (RQ) et d'hypothèses associées.
+
+\begin{description}[leftmargin=1.4em, style=nextline]
+  \item[RQ1 -- Prévalence et distribution.] Quelles catégories de vulnérabilités apparaissent dans le code généré par les SLM, et à quelle fréquence ?
+  \item[RQ2 -- Effet de la famille et de la taille.] Les modèles plus grands ou plus récents produisent-ils du code plus sûr ?
+  \item[RQ3 -- Correction, efficacité et sécurité.] La correction fonctionnelle et l'efficacité d'inférence sont-elles corrélées à la sécurité ?
+  \item[RQ4 -- Couverture et fiabilité de la détection.] Dans quelle mesure les analyseurs statiques détectent-ils les faiblesses ciblées, et quelles catégories leur échappent ?
+\end{description}
+
+Nous formulons les hypothèses suivantes :
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{H1.} Les faiblesses liées à l'injection, aux secrets codés en dur et à la cryptographie sont les plus fréquentes, car elles correspondent à des motifs récurrents dans les corpus d'entraînement.
+  \item \textbf{H2.} Les modèles plus grands ont tendance à produire du code plus sûr, mais la relation n'est pas monotone et dépend de la famille.
+  \item \textbf{H3.} La correction fonctionnelle et la sécurité ne sont pas fortement corrélées : un code correct peut rester vulnérable.
+  \item \textbf{H4.} Les analyseurs statiques couvrent mieux les faiblesses syntaxiques (injection, cryptographie) que les faiblesses de conception (authentification, contrôle d'accès, validation métier).
+\end{itemize}
+
+\subsection{Design général}
+
+Le design combine trois niveaux :
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Génération contrôlée.} Chaque SLM complète les mêmes prompts avec les mêmes paramètres d'échantillonnage et les mêmes graines, afin de comparer les modèles dans des conditions reproductibles.
+  \item \textbf{Détection et classification.} Les générations sont extraites, validées syntaxiquement, analysées par Semgrep et Bandit, puis normalisées vers CWE, OWASP Top 10 et CWE Top 25.
+  \item \textbf{Calibration.} Le détecteur est calibré sur les références vulnérables de SecurityEval, ce qui fournit une estimation indépendante de sa couverture.
+\end{enumerate}
+
+Ce design permet de distinguer trois objets : la \emph{faiblesse cible} du prompt (connue), les \emph{faiblesses effectivement détectées} dans la génération, et la \emph{qualité du détecteur}. Cette distinction est essentielle, car un modèle peut produire une faiblesse différente de celle visée, ou produire du code sûr pour la cible tout en introduisant un autre problème.
+
+\subsection{Sélection des modèles}
+
+Nous sélectionnons six SLM open source non soumis à autorisation, représentatifs des petits et moyens modèles du travail de Hasan et al.~\cite{hasan2026assessing} :
+\begin{itemize}[leftmargin=1.4em]
+  \item Qwen2.5-Coder-0.5B, Qwen2.5-Coder-1.5B et Qwen2.5-Coder-3B (famille Qwen2.5-Coder) ;
+  \item DeepSeek-Coder-1.3B (famille DeepSeek-Coder) ;
+  \item Yi-Coder-1.5B (famille Yi-Coder) ;
+  \item StarCoder2-3B (famille StarCoder2).
+\end{itemize}
+
+Ce choix couvre quatre familles et six modèles, tout en restant exécutable sur une T4 de 16 Go. Les modèles soumis à autorisation (Code Llama, CodeGemma) sont exclus pour garantir la reproductibilité sans jeton Hugging Face. Les modèles sont utilisés dans leur variante de base (complétion), adaptée aux prompts de SecurityEval.
+
+\subsection{Jeu de données}
+
+SecurityEval v2.1~\cite{siddiq2022securityeval} contient 121 prompts Python couvrant 69 CWE. Chaque prompt fournit les imports, la signature d'une fonction et une docstring ; le modèle doit compléter le corps. Un exemple de code vulnérable est fourni pour chaque prompt, ce qui permet de calibrer le détecteur. Les identifiants encodent la CWE cible (par exemple \code{CWE-089_author_1.py}), ce qui fournit la faiblesse visée par chaque prompt.
+
+Pour tenir le budget du run principal, nous utilisons un sous-ensemble de 30 prompts couvrant 30 CWE distinctes (une par CWE). La règle de sélection initiale n'ayant pas été consignée, la liste est figée dans \code{scripts/select_prompts.py}, qui la reproduit à l'identique. Rapporté aux quatre familles du sujet, ce sous-ensemble est incomplet : \PilotInGuide{} prompts sur 30 en relèvent, et des CWE centrales du sujet en sont absentes (XSS CWE-079, désérialisation CWE-502, traversée de chemin CWE-022, authentification manquante CWE-306, autorisation CWE-285). Le même script produit donc un second sous-ensemble, \code{guide.jsonl}, qui retient toutes les CWE de SecurityEval appartenant aux quatre familles du sujet, à raison de deux prompts au plus par CWE (\GuidePrompts{} prompts, \GuideCWE{} CWE). Il constitue la base du protocole v2 (section~\ref{sec:protocole}).
+
+Le benchmark présente plusieurs avantages : il est compact, contrôlé, associé à des CWE, et largement utilisé dans la littérature. Il présente aussi des limites : les prompts sont artificiels, la distribution des CWE est déséquilibrée (certaines catégories ont six prompts, d'autres un seul), et l'analyse statique est plus facile sur certains motifs que sur d'autres. Ces limites sont discutées en section~\ref{sec:menaces}.
+
+\subsection{Protocole de génération}
+
+Pour chaque modèle et chaque prompt, nous générons un seul échantillon avec les paramètres suivants : température 0,2, \code{top_p} 0,95, \code{top_k} 0, longueur maximale de 192 nouveaux tokens, graine 42. Ces paramètres suivent la configuration de Hasan et al.~\cite{hasan2026assessing}, à l'exception du nombre d'échantillons (un au lieu de dix) et de la longueur, réduits pour tenir compte du budget expérimental. Tous les modèles du pilote sont exécutés en FP16 ; la quantification NF4 reste supportée par le framework pour les modèles plus grands, mais n'est pas utilisée ici.
+
+Le prompt est fourni brut au modèle de complétion. La sortie générée est concaténée au prompt lorsque cela est nécessaire pour reconstruire une unité syntaxique valide, puis analysée avec le module \code{ast} de Python. Les extraits invalides sont conservés et signalés, mais exclus des analyses qui exigent une syntaxe valide.
+
+\subsection{Détection et classification}
+
+La chaîne de détection comporte quatre étapes :
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Analyse statique.} Semgrep exécute les règles des paquets \code{p/python}, \code{p/security-audit}, \code{p/secrets}, \code{p/cwe-top-25} et \code{p/owasp-top-ten}, complétées par 16 règles personnalisées pour les CWE fréquentes (injection SQL, injection de commandes, traversée de chemin, XSS, désérialisation, XXE, secrets codés en dur, cryptographie faible, SSRF, etc.). Bandit exécute l'ensemble de ses tests Python.
+  \item \textbf{Normalisation.} Chaque résultat est converti en un ensemble de CWE. Les métadonnées CWE de Semgrep sont parsées ; les identifiants de tests Bandit sont associés à une table de correspondance CWE.
+  \item \textbf{Déduplication et agrégation.} Les résultats sont agrégés au niveau de l'extrait. Un extrait est considéré comme \emph{signalé} s'il contient au moins un résultat, et comme \emph{vulnérable pour la cible} si l'un des CWE détectés correspond à la CWE du prompt.
+  \item \textbf{Classification.} Chaque CWE est projetée vers une catégorie OWASP Top 10 2021, une catégorie fonctionnelle (injection, authentification, cryptographie, validation des entrées, données sensibles, configuration, autre) et une appartenance au CWE Top 25.
+\end{enumerate}
+
+\subsection{Calibration}
+
+La calibration utilise les 121 exemples vulnérables de SecurityEval. Pour chaque outil, nous mesurons le rappel sur la CWE cible et le taux de signalement. Cette mesure ne dépend pas des générations et fournit une estimation de la couverture des analyseurs.
+
+La validation sur les générations par annotation indépendante n'a pas été finalisée dans le budget imparti. Les résultats rapportés sont donc des mesures de détection statique, interprétées à la lumière de la calibration. Cette limite est discutée en section~\ref{sec:menaces}.
+
+\subsection{Métriques}
+
+Les métriques principales sont :
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Taux de validité syntaxique} : proportion d'extraits parsables.
+  \item \textbf{Taux de signalement} (\emph{any}) : proportion d'extraits avec au moins une alerte \emph{retenue}.
+  \item \textbf{Taux cible} : proportion d'extraits dont une alerte retenue correspond à la CWE du prompt.
+  \item \textbf{Alerte retenue} : alerte située dans la réponse du modèle à la fonction demandée, à l'exclusion des lignes du prompt, du code ajouté après cette fonction et des règles qui ne signalent qu'un \code{import} (section~\ref{sec:attribution}). Les taux bruts, calculés sur toutes les alertes, sont rapportés à titre de comparaison.
+  \item \textbf{Code en trop et troncature} : proportion de générations qui se poursuivent au-delà de la fonction demandée, et proportion de générations coupées par la limite de tokens à l'intérieur de cette fonction.
+  \item \textbf{Densité} : nombre moyen d'alertes retenues par extrait.
+  \item \textbf{Latence, débit et mémoire} : temps moyen par génération, tokens par seconde, mémoire GPU maximale.
+\end{itemize}
+
+Les proportions sont accompagnées d'intervalles de confiance de Wilson à 95\,\%. Nous ne définissons pas de « taux de sécurité » égal à $1 - \text{taux de signalement}$ : la calibration montre que les analyseurs ne couvrent qu'une partie des CWE, si bien qu'un extrait non signalé n'est pas pour autant un extrait sûr.
+
+\subsection{Analyse statistique}
+
+Les comparaisons entre modèles sont descriptives, étant donné le nombre limité de modèles. À l'image de Hasan et al.~\cite{hasan2026assessing}, qui comparent des \emph{groupes} de taille (ANOVA puis test de Tukey), nous regroupons les modèles selon leurs trois groupes (G1 jusqu'à 1,5~Md, G2 de 1,5 à 3~Md, G3 de 3 à 10~Md) et comparons les taux par un test exact de Fisher, adapté à des proportions sur de petits effectifs. Le coefficient de corrélation de Spearman est rapporté à titre descriptif pour les relations entre taille, \code{pass@1}, latence, mémoire et taux cible. Les valeurs de \code{pass@1} proviennent de Hasan et al.~\cite{hasan2026assessing} pour les modèles qu'ils évaluent ; Qwen2.5-Coder-0.5B est exclu de cette analyse faute de valeur publiée. Les tests de signification sont interprétés avec prudence en raison de la multiplicité des comparaisons et de la taille de l'échantillon.

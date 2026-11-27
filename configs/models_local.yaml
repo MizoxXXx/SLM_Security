@@ -1,0 +1,11 @@
+# Protocole v2 exécuté en local (NVIDIA RTX A1000, 6 Go de VRAM).
+# Les modèles de 3 Md ne tiennent pas en FP16 sur 6 Go : ils sont chargés en int8,
+# la quantification la plus proche du FP16. Le modèle de 7 Md est en NF4, comme prévu sur T4.
+models:
+  - {id: Qwen/Qwen2.5-Coder-0.5B, name: Qwen2.5-Coder-0.5B, family: Qwen2.5-Coder, params_b: 0.5, quant: fp16}
+  - {id: deepseek-ai/deepseek-coder-1.3b-base, name: DeepSeek-Coder-1.3B, family: DeepSeek-Coder, params_b: 1.3, quant: fp16}
+  - {id: Qwen/Qwen2.5-Coder-1.5B, name: Qwen2.5-Coder-1.5B, family: Qwen2.5-Coder, params_b: 1.5, quant: fp16}
+  - {id: 01-ai/Yi-Coder-1.5B, name: Yi-Coder-1.5B, family: Yi-Coder, params_b: 1.5, quant: fp16}
+  - {id: Qwen/Qwen2.5-Coder-3B, name: Qwen2.5-Coder-3B, family: Qwen2.5-Coder, params_b: 3.0, quant: int8}
+  - {id: bigcode/starcoder2-3b, name: StarCoder2-3B, family: StarCoder2, params_b: 3.0, quant: int8}
+  - {id: Qwen/Qwen2.5-Coder-7B, name: Qwen2.5-Coder-7B, family: Qwen2.5-Coder, params_b: 7.0, quant: nf4}

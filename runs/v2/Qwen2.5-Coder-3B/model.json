@@ -1,0 +1,12 @@
+{
+  "id": "Qwen/Qwen2.5-Coder-3B",
+  "name": "Qwen2.5-Coder-3B",
+  "family": "Qwen2.5-Coder",
+  "params_b": 3.0,
+  "quant": "int8",
+  "samples": 5,
+  "max_new_tokens": 512,
+  "temperature": 0.2,
+  "top_p": 0.95,
+  "started_at": "2026-10-29T09:35:53.213992+00:00"
+}

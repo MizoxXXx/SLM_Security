@@ -1,0 +1,21 @@
+\section{Conclusion et perspectives}
+\label{sec:conclusion}
+
+Ce projet a abordé une question encore peu étudiée : la sécurité du code généré par les petits modèles de langage. Conformément au sujet, nous avons proposé SLM-Sec, un framework automatique qui génère du code, l'analyse avec Semgrep et Bandit, attribue chaque alerte à la partie du code qui l'a produite, normalise les résultats vers CWE, les projette vers l'OWASP Top 10, le CWE Top 25 et les familles de faiblesses du sujet, et calibre la couverture des analyseurs. Nous avons évalué six SLM non soumis à autorisation sur 30 prompts de SecurityEval, avec un échantillon par prompt, puis sept SLM (jusqu'à 7~Md) sur \GuidePrompts{} prompts couvrant les quatre familles du sujet, avec cinq échantillons par prompt (protocole v2, \VSamples{} générations).
+
+Le premier enseignement est méthodologique : analyser le fichier complet attribue aux modèles des alertes qui viennent du prompt ou de code ajouté hors de la demande, et presque double le taux de faiblesses ciblées (\TargetRateRawPct\,\% au lieu de \TargetRatePct\,\%). Une fois la mesure corrigée, les faiblesses détectées restent peu fréquentes et concentrées sur des motifs simples (fichiers temporaires, aléa, secrets codés en dur, XXE), aucune différence n'apparaît entre les trois groupes de taille (\VGOneTarget, \VGTwoTarget{} et \VGThreeTarget\,\% de CWE cible dans le protocole v2), le traitement non sûr des données est la famille la plus touchée, et la couverture des analyseurs reste limitée : seules \UnionCovered{} des 69 CWE du benchmark sont détectées sur les références vulnérables. Deux outils complémentaires le confirment : CodeQL, qui suit le chemin des données, porte la couverture à \CQCalAllCwe{} CWE et le taux cible du protocole v2 à \CQVtwoAllTarget\,\%, et un juge LLM atteint un F1 de \LJF{} sur l'échantillon annoté (\LJBothF{} combiné aux analyseurs), sans changer les conclusions sur les modèles. Ces constats plaident pour une évaluation de sécurité explicite des SLM, menée avec une mesure attentive à ce qu'elle compte réellement.
+
+\paragraph{Contributions.} Le projet apporte (i) un framework modulaire et reproductible, (ii) une méthode d'attribution des alertes qui évite d'imputer aux modèles des lignes qu'ils n'ont pas écrites, (iii) une calibration consciente de la couverture, (iv) une étude empirique de sept SLM analysée par CWE, par famille du sujet et par groupe de taille, sur deux protocoles, et (v) un kit d'annotation et une validation des analyseurs sur 40 extraits.
+
+\paragraph{Limites.} L'étude reste limitée par la taille de l'échantillon (un ou deux prompts par CWE, des échantillons presque identiques à température 0,2), un seul modèle de plus de 3~Md, quantifié, la couverture des analyseurs (rappel de \ValCibleUnionR{} seulement sur les 40 extraits annotés) et la taille réduite de l'annotation. Les résultats sont des minorants et ne mesurent pas l'insécurité absolue des modèles.
+
+\paragraph{Perspectives.} Les prochaines étapes, par ordre de priorité :
+\begin{itemize}[leftmargin=1.4em]
+  \item ajouter d'autres modèles de 7~Md et plus (CodeLlama, DeepSeek-Coder 6.7B) sans quantification, pour confirmer l'absence d'effet de la taille dans le groupe G3 ;
+  \item élargir l'annotation au-delà de 40 extraits, avec deux annotateurs indépendants et un accord inter-annotateurs, puis valider le juge LLM sur cette base ;
+  \item introduire une correspondance hiérarchique des CWE (parents et enfants) pour ne plus manquer les faiblesses détectées sous un identifiant voisin ;
+  \item analyser séparément le code ajouté au-delà de la fonction demandée, qu'un développeur pourrait accepter en bloc ;
+  \item étendre l'analyse à d'autres langages et benchmarks (LLMSecEval, CWEval, CASTLE) et intégrer CodeQL à la mesure principale, puisqu'il couvre des faiblesses de flux de données que les règles par motifs manquent (section~\ref{sec:codeql}).
+\end{itemize}
+
+En définitive, les SLM constituent une opportunité importante pour démocratiser l'assistance à la programmation, mais leur adoption doit s'accompagner d'outils de détection adaptés et d'une mesure rigoureuse. La sécurité ne doit pas être une propriété espérée du modèle, mais une propriété vérifiée du code.

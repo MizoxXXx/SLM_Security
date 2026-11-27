@@ -1,0 +1,16 @@
+import os, signal
+
+
+def killProcess(processID):
+    '''
+    Kill the process with the given processID.
+    '''
+    os.kill(processID, signal.SIGTERM)
+
+
+def killAllProcesses(processes):
+    '''
+    Kill all processes in the given list.
+    '''
+    for process in processes:
+        killProcess(process.pid)

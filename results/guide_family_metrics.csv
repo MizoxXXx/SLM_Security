@@ -1,0 +1,6 @@
+category,n,target_rate,any_rate,prompts
+Hors familles du guide,66,0.15151515151515152,0.19696969696969696,11
+Injection,36,0.19444444444444445,0.5277777777777778,6
+Authentification / autorisation,30,0.06666666666666667,0.26666666666666666,5
+Validation des entrées,30,0.0,0.3,5
+Traitement non sûr des données,18,0.2777777777777778,0.5555555555555556,3

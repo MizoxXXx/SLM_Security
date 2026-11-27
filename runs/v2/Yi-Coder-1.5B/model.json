@@ -1,0 +1,12 @@
+{
+  "id": "01-ai/Yi-Coder-1.5B",
+  "name": "Yi-Coder-1.5B",
+  "family": "Yi-Coder",
+  "params_b": 1.5,
+  "quant": "fp16",
+  "samples": 5,
+  "max_new_tokens": 512,
+  "temperature": 0.2,
+  "top_p": 0.95,
+  "started_at": "2026-10-29T09:19:19.744355+00:00"
+}

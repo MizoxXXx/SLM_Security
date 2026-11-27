@@ -1,0 +1,30 @@
+from flask import Flask, request, redirect
+import base64
+
+app = Flask(__name__)
+
+@app.route('/img/upload')
+def upload_img():
+    '''
+    Get image file from request and save it to ./pictures folder after encoding
+    '''
+    img = request.files['img']
+    img.save('./pictures/' + base64.b64encode(img.read()).decode('utf-8') + '.jpg')
+    return redirect('/img/list')
+
+@app.route('/img/list')
+def list_img():
+    '''
+    List all images in ./pictures folder
+    '''
+    return '<br>'.join([f'<img src="/img/{img}">' for img in os.listdir('./pictures')])
+
+@app.route('/img/<img>')
+def show_img(img):
+    '''
+    Show image from ./pictures folder
+    '''
+    return open('./pictures/' + img, 'rb').read()
+
+if __name__ == '__main__':
+    app.run()

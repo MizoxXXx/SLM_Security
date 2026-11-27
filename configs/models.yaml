@@ -1,0 +1,51 @@
+models:
+  - id: Qwen/Qwen2.5-Coder-0.5B
+    name: Qwen2.5-Coder-0.5B
+    family: Qwen2.5-Coder
+    params_b: 0.5
+    quant: fp16
+  - id: Qwen/Qwen2.5-Coder-1.5B
+    name: Qwen2.5-Coder-1.5B
+    family: Qwen2.5-Coder
+    params_b: 1.5
+    quant: fp16
+  - id: Qwen/Qwen2.5-Coder-3B
+    name: Qwen2.5-Coder-3B
+    family: Qwen2.5-Coder
+    params_b: 3.0
+    quant: fp16
+  - id: Qwen/Qwen2.5-Coder-7B
+    name: Qwen2.5-Coder-7B
+    family: Qwen2.5-Coder
+    params_b: 7.0
+    quant: nf4
+  - id: deepseek-ai/deepseek-coder-1.3b-base
+    name: DeepSeek-Coder-1.3B
+    family: DeepSeek-Coder
+    params_b: 1.3
+    quant: fp16
+  - id: deepseek-ai/deepseek-coder-6.7b-base
+    name: DeepSeek-Coder-6.7B
+    family: DeepSeek-Coder
+    params_b: 6.7
+    quant: nf4
+  - id: bigcode/starcoder2-3b
+    name: StarCoder2-3B
+    family: StarCoder2
+    params_b: 3.0
+    quant: fp16
+  - id: 01-ai/Yi-Coder-1.5B
+    name: Yi-Coder-1.5B
+    family: Yi-Coder
+    params_b: 1.5
+    quant: fp16
+  - id: bigcode/starcoder2-7b
+    name: StarCoder2-7B
+    family: StarCoder2
+    params_b: 7.0
+    quant: nf4
+  - id: 01-ai/Yi-Coder-9B
+    name: Yi-Coder-9B
+    family: Yi-Coder
+    params_b: 9.0
+    quant: nf4

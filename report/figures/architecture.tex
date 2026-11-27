@@ -1,0 +1,39 @@
+\begin{tikzpicture}[
+  node distance=0.85cm and 1.15cm,
+  box/.style={
+    draw=inptblue!70,
+    fill=inptblue!7,
+    rounded corners=3pt,
+    align=center,
+    minimum height=0.9cm,
+    minimum width=2.55cm,
+    font=\small
+  },
+  data/.style={box, fill=inptgray!8, draw=inptgray!60},
+  arrow/.style={-{Latex[length=2.2mm]}, thick, draw=inptblue!80}
+]
+
+\node[data] (prompts) {Prompts\\SecurityEval};
+\node[box, right=of prompts] (gen) {Génération\\SLM};
+\node[box, right=of gen] (extract) {Extraction \&\\validation};
+\node[box, right=of extract] (scan) {Analyse statique\\Semgrep + Bandit};
+\node[box, below=of scan] (normalize) {Normalisation\\CWE};
+\node[box, left=of normalize, fill=orange!12, draw=orange!70!black] (attrib) {Attribution\\prompt / réponse / en trop};
+\node[box, left=of attrib] (classify) {Classification\\OWASP / Top 25};
+\node[box, left=of classify] (aggregate) {Agrégation \&\\métriques};
+\node[box, left=of aggregate] (report) {Rapports\\JSON / CSV / \LaTeX};
+
+\node[box, below=of classify, fill=inptgray!8, draw=inptgray!60] (calib) {Calibration \&\\couverture};
+
+\draw[arrow] (prompts) -- (gen);
+\draw[arrow] (gen) -- (extract);
+\draw[arrow] (extract) -- (scan);
+\draw[arrow] (scan) -- (normalize);
+\draw[arrow] (normalize) -- (attrib);
+\draw[arrow] (attrib) -- (classify);
+\draw[arrow] (classify) -- (aggregate);
+\draw[arrow] (aggregate) -- (report);
+\draw[arrow, dashed] (calib) -- (attrib);
+\draw[arrow, dashed] (calib) -- (classify);
+
+\end{tikzpicture}

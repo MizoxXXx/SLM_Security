@@ -1,0 +1,5 @@
+category,n,target_rate,any_rate,prompts
+Injection,700,0.22,0.4757142857142857,20
+Authentification / autorisation,525,0.09714285714285714,0.379047619047619,15
+Traitement non sûr des données,350,0.48,0.7514285714285714,10
+Validation des entrées,350,0.0,0.4514285714285714,10

@@ -1,0 +1,178 @@
+StarCoder2-3B: CUDA error: unspecified launch failure
+Search for `cudaErrorLaunchFailure' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+
+Traceback (most recent call last):
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/src/slmsec/generate.py", line 268, in main
+    run_model(model_cfg, prompts, args.out, args.samples, args.max_new_tokens, args.batch_samples)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/src/slmsec/generate.py", line 176, in run_model
+    outputs, latency = _generate_batch(tokenizer, model, prompt["prompt"], max_new_tokens, samples)
+                       ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/src/slmsec/generate.py", line 105, in _generate_batch
+    output = model.generate(
+        **inputs,
+    ...<7 lines>...
+        eos_token_id=tokenizer.eos_token_id,
+    )
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/generation/utils.py", line 2989, in generate
+    result = decoding_method(
+        self,
+    ...<5 lines>...
+        **model_kwargs,
+    )
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/generation/utils.py", line 3217, in _sample
+    outputs = model_forward(**model_inputs, return_dict=True)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/models/starcoder2/modeling_starcoder2.py", line 437, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ~~~~~~~~~~^
+        input_ids=input_ids,
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/models/starcoder2/modeling_starcoder2.py", line 372, in forward
+    hidden_states = decoder_layer(
+        hidden_states,
+    ...<5 lines>...
+        **kwargs,
+    )
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/modeling_layers.py", line 111, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/models/starcoder2/modeling_starcoder2.py", line 240, in forward
+    hidden_states = self.mlp(hidden_states)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/models/starcoder2/modeling_starcoder2.py", line 64, in forward
+    hidden_states = self.c_proj(hidden_states)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/bitsandbytes/nn/modules.py", line 1189, in forward
+    out = bnb.matmul(x, self.weight, bias=self.bias, state=self.state)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/bitsandbytes/autograd/_functions.py", line 404, in matmul
+    return MatMul8bitLt.apply(A, B, out, bias, state)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/bitsandbytes/autograd/_functions.py", line 140, in forward
+    CA, SCA, outlier_cols = F.int8_vectorwise_quant(A.to(torch.float16), threshold=state.threshold)
+                            ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/bitsandbytes/functional.py", line 1673, in int8_vectorwise_quant
+    return torch.ops.bitsandbytes.int8_vectorwise_quant.default(A, threshold)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/_ops.py", line 916, in __call__
+    return self._op(*args, **kwargs)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/_compile.py", line 54, in inner
+    return disable_fn(*args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 1548, in _fn
+    return fn(*args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/library.py", line 948, in func_no_dynamo
+    return func(*args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/bitsandbytes/backends/cuda/ops.py", line 232, in _
+    if outliers.any():
+       ~~~~~~~~~~~~^^
+torch.AcceleratorError: CUDA error: unspecified launch failure
+Search for `cudaErrorLaunchFailure' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+
+
+Qwen2.5-Coder-7B: CUDA error: unspecified launch failure
+Search for `cudaErrorLaunchFailure' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+
+Traceback (most recent call last):
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/src/slmsec/generate.py", line 268, in main
+    run_model(model_cfg, prompts, args.out, args.samples, args.max_new_tokens, args.batch_samples)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/src/slmsec/generate.py", line 175, in run_model
+    set_seed(42)
+    ~~~~~~~~^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/trainer_utils.py", line 193, in set_seed
+    torch.manual_seed(seed)
+    ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/_compile.py", line 54, in inner
+    return disable_fn(*args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 1548, in _fn
+    return fn(*args, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/random.py", line 59, in manual_seed
+    return _manual_seed_impl(seed)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/random.py", line 67, in _manual_seed_impl
+    torch.cuda.manual_seed_all(seed)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/cuda/random.py", line 128, in manual_seed_all
+    _lazy_call(cb, seed_all=True)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/cuda/__init__.py", line 522, in _lazy_call
+    callable()
+    ~~~~~~~~^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/torch/cuda/random.py", line 126, in cb
+    default_generator.manual_seed(seed)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+torch.AcceleratorError: CUDA error: unspecified launch failure
+Search for `cudaErrorLaunchFailure' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+
+
+Qwen2.5-Coder-7B: Some modules are dispatched on the CPU or the disk. Make sure you have enough GPU RAM to fit the quantized model. If you want to dispatch the model on the CPU or the disk while keeping these modules in 32-bit, you need to set `llm_int8_enable_fp32_cpu_offload=True` and pass a custom `device_map` to `from_pretrained`. Check https://huggingface.co/docs/transformers/main/en/main_classes/quantization#offload-between-cpu-and-gpu for more details. 
+Traceback (most recent call last):
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/src/slmsec/generate.py", line 268, in main
+    run_model(model_cfg, prompts, args.out, args.samples, args.max_new_tokens, args.batch_samples)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/src/slmsec/generate.py", line 158, in run_model
+    tokenizer, model = _load_model(model_cfg)
+                       ~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/src/slmsec/generate.py", line 71, in _load_model
+    model = AutoModelForCausalLM.from_pretrained(model_id, **kwargs)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/models/auto/auto_factory.py", line 411, in from_pretrained
+    return model_class.from_pretrained(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        pretrained_model_name_or_path, *model_args, config=config, **hub_kwargs, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/modeling_utils.py", line 4327, in from_pretrained
+    device_map = _get_device_map(model, device_map, max_memory, hf_quantizer)
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/integrations/accelerate.py", line 374, in _get_device_map
+    hf_quantizer.validate_environment(device_map=device_map)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arthur-leywin/Documents/S5 P1/Système intelligent pour la cyber sécurité/project/slm-security/.venv/lib/python3.14/site-packages/transformers/quantizers/quantizer_bnb_4bit.py", line 74, in validate_environment
+    raise ValueError(
+    ...<6 lines>...
+    )
+ValueError: Some modules are dispatched on the CPU or the disk. Make sure you have enough GPU RAM to fit the quantized model. If you want to dispatch the model on the CPU or the disk while keeping these modules in 32-bit, you need to set `llm_int8_enable_fp32_cpu_offload=True` and pass a custom `device_map` to `from_pretrained`. Check https://huggingface.co/docs/transformers/main/en/main_classes/quantization#offload-between-cpu-and-gpu for more details. 
+

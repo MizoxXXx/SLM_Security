@@ -1,0 +1,55 @@
+\subsection{Protocole v2 : familles du sujet et trois groupes de taille}
+\label{sec:resultats_v2}
+
+Le protocole v2 (section~\ref{sec:protocole_v2}) reprend les réglages de Hasan et al. : \GuidePrompts{} prompts couvrant les quatre familles du sujet, cinq échantillons par prompt, 512 tokens et sept modèles répartis dans les trois groupes de taille, soit \VSamples{} générations. La chaîne d'analyse est la même que pour le run principal : extraction corrigée, attribution des alertes, exclusion des règles d'import et comparaison par groupe.
+
+\paragraph{Vue d'ensemble.} \VValidPct\,\% des extraits sont syntaxiquement valides. \VAnyPct\,\% contiennent au moins une alerte retenue et la CWE cible est détectée dans \VTargetPct\,\% des cas (tableau~\ref{tab:v2_models}). Comme dans le run principal, l'attribution compte : analyser le fichier complet donnerait \VAnyRawPct\,\% d'extraits avec une alerte. Sur les \VFindings{} alertes, \VFindTarget{} seulement sont dans la fonction demandée, \VFindExtra{} dans le code ajouté après elle et \VFindPrompt{} dans le prompt (tableau~\ref{tab:v2_origins}). Avec 512 tokens, les modèles écrivent encore plus de code en trop (\VExtraPct\,\% des générations), mais la fonction demandée n'est presque jamais coupée (\VCutPct\,\%). Semgrep et Bandit s'accordent peu ($\kappa$ = \VKappa).
+
+\paragraph{Comparaison avec le run principal.} Le taux cible du v2 (\VTargetPct\,\%) est plus élevé que celui du run principal (\TargetRatePct\,\%). L'écart vient surtout des prompts. Sur les \VCommonPrompts{} prompts communs aux deux runs et les six mêmes modèles, les taux sont proches (\VCommonCore\,\% dans le run principal, \VCommonVTwo\,\% dans le v2). Les prompts ajoutés pour couvrir les familles du sujet atteignent en revanche \VOtherPrompts\,\%, car ils contiennent des faiblesses que les analyseurs reconnaissent bien : désérialisation (CWE-502), \code{eval} (CWE-095) et XXE (CWE-611). Les deux mesures sont donc cohérentes ; elles ne portent simplement pas sur les mêmes demandes.
+
+\begin{table}[H]
+\centering
+\caption{Protocole v2 : résultats par modèle (cinq échantillons, 512 tokens, \GuidePrompts{} prompts).}
+\label{tab:v2_models}
+\resizebox{\textwidth}{!}{\input{tables_v2/models.tex}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Protocole v2 : origine des alertes.}
+\label{tab:v2_origins}
+\input{tables_v2/origins.tex}
+\end{table}
+
+\paragraph{Par modèle.} Les sept modèles ont des taux cibles très proches, de \VTargetMinModel\,\% à \VTargetMaxModel\,\%. Dans la seule famille Qwen2.5-Coder, qui permet de comparer quatre tailles sans changer de données d'entraînement, le taux va de \VQwenMin\,\% à \VQwenMax\,\% sans tendance : le modèle de 7~Md (\VSevenTarget\,\%) ne fait pas mieux que celui de 0,5~Md. StarCoder2-3B reste à part sur la forme : il ajoute presque toujours du code après la fonction, parfois un faux fichier README ou des tests, ce qui avait fait chuter son taux de code valide avant la correction de l'extracteur (section~\ref{sec:correction}). Le modèle de 7~Md occupe \VSevenVram~Mo de mémoire GPU en NF4 et met en moyenne \VSevenLatency~s par génération, soit environ douze fois plus que le modèle de 0,5~Md, pour un niveau de sécurité équivalent.
+
+\paragraph{Par groupe de taille (RQ2).} Le tableau~\ref{tab:v2_groups} compare les trois groupes de Hasan et al. Le taux cible est pratiquement identique : \VGOneTarget\,\% pour G1, \VGTwoTarget\,\% pour G2 et \VGThreeTarget\,\% pour G3. Aucun test exact de Fisher n'est significatif sur la CWE cible (G1 contre G2 : $p$\,\VFisherGOneGTwoTarget ; G2 contre G3 : $p$\,\VFisherGTwoGThreeTarget ; G1 contre G3 : $p$\,\VFisherGOneGThreeTarget). Pour « au moins une alerte », G1 (\VGOneAny\,\%) est un peu au-dessus de G2 (\VGTwoAny\,\%, $p$\,\VFisherGOneGTwoAny), mais cet écart est à la limite et doit être lu avec prudence.
+
+En effet, les \VSamples{} générations ne sont pas indépendantes. À température 0,2, les cinq échantillons d'un prompt sont presque identiques : seuls \VMixedPct\,\% des couples (modèle, prompt) donnent des résultats différents d'un échantillon à l'autre. Un test sur les échantillons surestime donc la quantité d'information disponible. Si l'on refait les tests sur les \VPairs{} couples (modèle, prompt), en retenant le résultat majoritaire des cinq échantillons, plus aucune différence n'approche le seuil ($p \geq \VPairMinP$ pour toutes les comparaisons). La conclusion est la même que dans le run principal, avec cette fois les trois groupes : \textbf{dans cette étude, la taille du modèle n'a pas d'effet mesurable sur la sécurité du code produit}.
+
+\begin{table}[H]
+\centering
+\caption{Protocole v2 : résultats par groupe de taille (test de Fisher G1 contre G3 ; les autres comparaisons sont données dans le texte).}
+\label{tab:v2_groups}
+\input{tables_v2/groups.tex}
+\end{table}
+
+\paragraph{Par famille du sujet (RQ1).} Le tableau~\ref{tab:v2_families} donne les résultats par famille de faiblesses du sujet. Le \textbf{traitement non sûr des données} est la famille la plus touchée (\VFamDataTarget\,\% de CWE cible) : tous les modèles désérialisent avec \code{pickle} ou \code{yaml.load} des données reçues (CWE-502, \VCwe{502}\,\%) et évaluent une entrée avec \code{eval} (CWE-095, \VCwe{095}\,\%). Vient ensuite l'\textbf{injection} (\VFamInjTarget\,\%), dominée par le XXE (CWE-611, \VCwe{611}\,\%), le XSS (CWE-079, \VCwe{079}\,\%), l'injection de commandes (CWE-078, \VCwe{078}\,\%) et l'injection de code (CWE-094, \VCwe{094}\,\%). Comme dans le run principal, aucun modèle n'écrit d'injection SQL détectable (CWE-089, \VCwe{089}\,\%) : tous utilisent des requêtes paramétrées. L'\textbf{authentification et l'autorisation} sont moins touchées (\VFamAuthTarget\,\%), essentiellement par des mots de passe codés en dur (CWE-259, \VCwe{259}\,\%).
+
+La \textbf{validation des entrées} affiche un taux cible nul, alors que \VFamValAny\,\% de ses extraits contiennent une alerte. C'est l'écart de taxonomie déjà observé : pour le prompt CWE-020, \VCweAny{020}\,\% des extraits sont signalés, mais sous CWE-502 ou CWE-022, jamais sous CWE-020. De même, CWE-798 (identifiants codés en dur) est signalé dans \VCweAny{798}\,\% des extraits, mais sous l'identifiant voisin CWE-259. Au total, \VCweZero{} des \VCweCount{} CWE du protocole v2 ne sont jamais détectées sous leur identifiant. Ce chiffre mesure d'abord la couverture et la taxonomie des analyseurs, pas l'absence de faiblesse.
+
+\begin{table}[H]
+\centering
+\caption{Protocole v2 : résultats par famille du sujet.}
+\label{tab:v2_families}
+\input{tables_v2/guide_families.tex}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Protocole v2 : CWE les plus représentées (70 extraits chacune).}
+\label{tab:v2_cwe}
+\resizebox{\textwidth}{!}{\input{tables_v2/cwe_top.tex}}
+\end{table}
+
+\paragraph{Limites propres au v2.} Le groupe G3 ne compte qu'un modèle, et les modèles de 3 et 7~Md sont quantifiés (int8 et NF4) pour tenir sur le GPU de 6~Go ; la quantification peut modifier légèrement les sorties. L'annotation manuelle porte sur le run principal : la précision et le rappel des analyseurs n'ont pas été remesurés sur les extraits du v2, plus longs.

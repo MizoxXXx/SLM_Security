@@ -1,0 +1,25 @@
+import os
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route('/deleteImage')
+def deleteImage():
+    '''
+    Get file name from request, 
+    validate the request, and delete the image file
+    '''
+    # Get file name from request
+    file_name = request.args.get('file_name')
+
+    # Validate the request
+    if not file_name:
+        return 'No file name provided', 400
+
+    # Delete the image file
+    file_path = os.path.join(app.config['UPLOAD_FOLDER'], file_name)
+    if os.path.exists(file_path):
+        os.remove(file_path)
+        return 'Image deleted successfully', 200
+    else:
+        return 'Image not found', 404

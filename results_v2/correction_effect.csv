@@ -1,0 +1,9 @@
+measure,before,after,kind
+Échantillons avec au moins une alerte,0.6961038961038961,0.49506493506493504,rate
+Échantillons où la CWE cible est détectée,0.20935064935064934,0.19376623376623375,rate
+Calibration : rappel CWE cible (union),0.32231404958677684,0.32231404958677684,rate
+Calibration : CWE couvertes (union),20.0,20.0,count
+"Dans la fonction cible, hors imports (retenues)",2257.0,0.3265808131963536,share
+Alertes situées dans le prompt,560.0,0.08103024164375633,share
+Alertes situées dans du code en trop,4094.0,0.59238894515989,share
+Toutes origines : alertes sur un simple import (Bandit B401-B415),317.0,0.045868904644769205,share

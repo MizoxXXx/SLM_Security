@@ -1,0 +1,116 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.4cm,headheight=15pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\emergencystretch}{2em}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{xcolor}
+\definecolor{inptblue}{RGB}{0,123,199}
+\definecolor{inptgray}{RGB}{80,80,80}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{siunitx}
+\usepackage{listings}
+\usepackage{amsmath,amssymb}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{float}
+\usepackage{threeparttable}
+\usepackage{appendix}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=inptblue,
+  citecolor=inptblue,
+  urlcolor=inptblue,
+  pdftitle={Detection et analyse des vulnerabilites dans le code genere par les petits modeles de langage},
+  pdfauthor={Youssef Akhiat, Zakariya Elmansouri, Hamza Bouaalak, Abdelilah Yaaza, Aimane Elwatiq}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{inptgray}{SLM-Sec}}
+\fancyhead[R]{\small\textcolor{inptgray}{\nouppercase{\rightmark}}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}
+  {\Large\bfseries\color{inptblue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}
+  {\large\bfseries\color{inptgray}}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.6em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.4em}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{inptgray!40},
+  backgroundcolor=\color{inptgray!5},
+  keywordstyle=\color{inptblue}\bfseries,
+  commentstyle=\color{inptgray},
+  stringstyle=\color{teal!70!black},
+  numbers=left,
+  numberstyle=\tiny\color{inptgray},
+  numbersep=6pt,
+  showstringspaces=false,
+  tabsize=4,
+  captionpos=b
+}
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+\input{generated/numbers}
+\input{generated/numbers_v2}
+\input{generated/numbers_codeql}
+\input{generated/numbers_judge}
+
+\begin{document}
+
+\input{inpt-titlepage}
+
+\pagenumbering{roman}
+\input{sections/00-resume}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\pagenumbering{arabic}
+\input{sections/01-introduction}
+\input{sections/02-etat-de-lart}
+\input{sections/03-methodologie}
+\input{sections/04-framework}
+\input{sections/05-protocole}
+\input{sections/06-resultats}
+\input{sections/07-discussion}
+\input{sections/08-menaces}
+\input{sections/09-conclusion}
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{sections/10-annexes}
+
+\end{document}

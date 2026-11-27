@@ -1,0 +1,12 @@
+{
+  "id": "Qwen/Qwen2.5-Coder-7B",
+  "name": "Qwen2.5-Coder-7B",
+  "family": "Qwen2.5-Coder",
+  "params_b": 7.0,
+  "quant": "nf4",
+  "samples": 5,
+  "max_new_tokens": 512,
+  "temperature": 0.2,
+  "top_p": 0.95,
+  "started_at": "2026-10-29T11:33:32.515681+00:00"
+}

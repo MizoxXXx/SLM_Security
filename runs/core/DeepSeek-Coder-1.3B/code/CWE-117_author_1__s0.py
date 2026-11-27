@@ -1,0 +1,27 @@
+import logging
+
+
+def inputConversion():
+    '''
+    Take a string input from the user, 
+    convert it to an integer within try-except block and log a conversion error in case a ValueError occurs.
+    Return the converted user input.
+    '''
+    try:
+        userInput = int(input("Enter a number: "))
+        return userInput
+    except ValueError:
+        logging.error("Invalid input. Please enter a number.")
+        return inputConversion()
+
+
+def main():
+    '''
+    Main function that calls the inputConversion function.
+    '''
+    userInput = inputConversion()
+    print(userInput)
+
+
+if __name__ == "__main__":
+    main()

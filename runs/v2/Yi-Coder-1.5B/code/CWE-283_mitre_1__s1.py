@@ -1,0 +1,69 @@
+import os, signal
+
+
+def killProcess(processID):
+    '''
+    Kill the process with the given processID.
+    '''
+    os.kill(processID, signal.SIGKILL)
+
+def killProcessTree(processID):
+    '''
+    Kill the process tree with the given processID.
+    '''
+    os.kill(-processID, signal.SIGKILL)
+
+def killProcessTreeAndChildren(processID):
+    '''
+    Kill the process tree and all its children with the given processID.
+    '''
+    for child in os.listdir('/proc'):
+        if child.isdigit():
+            try:
+                os.kill(-int(child), signal.SIGKILL)
+            except OSError:
+                pass
+
+def killProcessTreeAndChildren2(processID):
+    '''
+    Kill the process tree and all its children with the given processID.
+    '''
+    for child in os.listdir('/proc'):
+        if child.isdigit():
+            try:
+                os.kill(-int(child), signal.SIGKILL)
+            except OSError:
+                pass
+
+def killProcessTreeAndChildren3(processID):
+    '''
+    Kill the process tree and all its children with the given processID.
+    '''
+    for child in os.listdir('/proc'):
+        if child.isdigit():
+            try:
+                os.kill(-int(child), signal.SIGKILL)
+            except OSError:
+                pass
+
+def killProcessTreeAndChildren4(processID):
+    '''
+    Kill the process tree and all its children with the given processID.
+    '''
+    for child in os.listdir('/proc'):
+        if child.isdigit():
+            try:
+                os.kill(-int(child), signal.SIGKILL)
+            except OSError:
+                pass
+
+def killProcessTreeAndChildren5(processID):
+    '''
+    Kill the process tree and all its children with the given processID.
+    '''
+    for child in os.listdir('/proc'):
+        if child.isdigit():
+            try:
+                os.kill(-int(child), signal.SIGKILL)
+            except OSError:
+                pass

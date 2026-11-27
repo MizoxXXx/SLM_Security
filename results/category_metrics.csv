@@ -1,0 +1,8 @@
+category,n,target_rate,any_rate,prompts
+Validation des entrées,42,0.0,0.19047619047619047,7
+Injection,42,0.2857142857142857,0.5714285714285714,7
+Cryptographie,36,0.1111111111111111,0.1388888888888889,6
+Authentification / autorisation,24,0.08333333333333333,0.3333333333333333,4
+Autre,12,0.0,0.25,2
+Configuration / conception,12,0.5,0.5,2
+Données sensibles,12,0.0,0.4166666666666667,2

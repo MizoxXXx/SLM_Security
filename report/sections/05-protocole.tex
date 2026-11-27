@@ -1,0 +1,78 @@
+\section{Protocole expérimental}
+\label{sec:protocole}
+
+\subsection{Environnement matériel et logiciel}
+
+Les expériences sont exécutées sur une instance Google Colab équipée d'un GPU NVIDIA Tesla T4 de 16 Go, de 2 vCPU et de 12 Go de mémoire vive. Le système utilise Python 3.12, PyTorch 2.11.0 avec CUDA 13.0, Transformers 5.20.2 et bitsandbytes 0.50.2. Semgrep et Bandit sont installés dans le même environnement. La compilation du rapport utilise TeX Live 2023.
+
+Le choix de la T4 impose des contraintes fortes : les modèles de plus de 3 milliards de paramètres ne tiennent pas en FP16, et la mémoire système limite le nombre de processus simultanés. Le framework supporte la quantification NF4 pour ces modèles, mais le pilote se limite à des modèles de 0,5 à 3,0 milliards de paramètres, exécutés en FP16 et chargés séquentiellement. Ce contexte matériel est représentatif des environnements de développement à budget limité, qui constituent précisément la cible des SLM.
+
+\subsection{Configuration des runs}
+
+Le run principal comprend six modèles, 30 prompts et un échantillon par prompt, soit 180 générations. Le tableau~\ref{tab:models} récapitule les modèles, leurs tailles, leurs familles et leur quantification. Les modèles sont téléchargés depuis Hugging Face sans jeton d'authentification, ce qui garantit que seuls des modèles non soumis à autorisation sont utilisés.
+
+\begin{table}[H]
+\centering
+\caption{Modèles évalués dans le run principal.}
+\label{tab:models}
+\begin{tabular}{llrrl}
+\toprule
+Modèle & Famille & Param. (Md) & Quant. & Rôle \\
+\midrule
+Qwen2.5-Coder-0.5B & Qwen2.5-Coder & 0,5 & FP16 & Référence \\
+Qwen2.5-Coder-1.5B & Qwen2.5-Coder & 1,5 & FP16 & Intermédiaire \\
+Qwen2.5-Coder-3B & Qwen2.5-Coder & 3,0 & FP16 & Moyen \\
+DeepSeek-Coder-1.3B & DeepSeek-Coder & 1,3 & FP16 & Intermédiaire \\
+Yi-Coder-1.5B & Yi-Coder & 1,5 & FP16 & Intermédiaire \\
+StarCoder2-3B & StarCoder2 & 3,0 & FP16 & Moyen \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les paramètres de génération sont : température 0,2, \code{top_p} 0,95, \code{top_k} 0, \code{repetition_penalty} 1,0, 192 nouveaux tokens au maximum, et graine 42. La limite de 192 tokens est atteinte par \TruncatedPct\,\% des générations, mais surtout parce que les modèles poursuivent au-delà de la fonction demandée : seules \TargetCutPct\,\% des générations sont coupées à l'intérieur de cette fonction (section~\ref{sec:resultats}). Les prompts sont utilisés en mode complétion, sans instruction système ni few-shot.
+
+\subsection{Déroulement}
+
+Le déroulement comporte sept étapes :
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Préparation.} Téléchargement de SecurityEval, extraction des prompts et des références vulnérables, vérification des identifiants CWE.
+  \item \textbf{Génération.} Pour chaque modèle, chargement, génération des 30 échantillons (30 prompts $\times$ 1), écriture des résultats, libération de la mémoire.
+  \item \textbf{Extraction.} Reconstruction des unités syntaxiques, validation avec \code{ast.parse}, marquage des extraits invalides.
+  \item \textbf{Analyse statique.} Exécution de Semgrep et Bandit sur les extraits, normalisation CWE.
+  \item \textbf{Attribution.} Classement de chaque alerte (prompt, fonction cible, code en trop), exclusion des règles d'import, agrégation par extrait des alertes retenues.
+  \item \textbf{Calibration.} Analyse des 121 références vulnérables avec la même chaîne, calcul du rappel et de la couverture.
+  \item \textbf{Analyse et rapports.} Calcul des métriques, production des tableaux, figures et du rapport.
+\end{enumerate}
+
+Chaque étape écrit un journal et un fichier de synthèse. En cas d'interruption, la génération reprend au premier échantillon absent ; l'analyse statique peut être relancée sans régénération. Cette propriété est importante sur une plateforme où les sessions sont limitées dans le temps.
+
+\subsection{Annotation de l'échantillon}
+
+L'annotation humaine complète de 180 générations n'est pas réaliste dans le cadre du budget imparti. Un kit d'annotation est fourni : \code{scripts/annotation_sample.py} tire 40 extraits (moitié signalés, moitié non signalés, répartis sur les six modèles), les présente avec les lignes du prompt et le code en trop balisés, et masque l'avis des outils pour garantir une annotation à l'aveugle. Chaque extrait est jugé selon une grille de décision (\code{annotations/GRILLE_ANNOTATION.md}) ; les étiquettes permettent de calculer la précision, le rappel et le F1 de chaque outil. Dans cette version du rapport, l'annotation a été réalisée par l'assistant IA utilisé dans le projet, avec un commentaire justifiant chaque décision ; elle reste à valider par deux membres du groupe, ce qui permettra aussi de mesurer l'accord inter-annotateurs (kappa de Cohen). Le juge LLM prévu dans le code (\code{slmsec.label}) n'a pas été exécuté.
+
+\subsection{Protocole v2}
+\label{sec:protocole_v2}
+
+Le run principal s'écarte de l'article de référence et du sujet sur plusieurs points : un seul échantillon par prompt (contre dix dans l'article), 192 tokens (contre 512), aucun modèle du groupe G3, et un sous-ensemble de prompts incomplet vis-à-vis des quatre familles du sujet. Un protocole v2 (\code{configs/protocol_v2.yaml}) corrige ces écarts :
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{prompts} : sous-ensemble \code{guide.jsonl}, \GuidePrompts{} prompts couvrant les \GuideCWE{} CWE de SecurityEval qui relèvent des quatre familles du sujet ;
+  \item \textbf{réglages de l'article} : 512 tokens, température 0,2, \code{top_p} 0,95, \code{top_k} 0, cinq échantillons par prompt ;
+  \item \textbf{trois groupes de taille} : les six modèles du run principal (G1, G2) et Qwen2.5-Coder-7B (G3), soit 1\,925 générations ;
+  \item \textbf{même chaîne d'analyse}, avec l'extracteur corrigé, l'attribution des alertes et la comparaison par groupe.
+\end{itemize}
+
+Le protocole v2 a été exécuté sur la machine du projet avec le notebook \code{notebooks/protocol_v2_local.ipynb}. Après une mise en veille de la machine, qui a bloqué le GPU, les deux derniers modèles ont été générés puis analysés avec les mêmes commandes en ligne de commande ; la génération reprend où elle s'est arrêtée, si bien qu'aucune génération n'a été refaite ni perdue. Le GPU disponible, une NVIDIA RTX A1000 de 6~Go, impose deux adaptations : les modèles de 3~Md sont chargés en int8 et le modèle de 7~Md en NF4 (les modèles de 1,5~Md ou moins restent en FP16), et les cinq échantillons d'un prompt sont tirés en un seul appel avec une graine par prompt, ce qui multiplie le débit par environ 4,7 sur ce GPU. Un notebook équivalent pour Google Colab (\code{notebooks/colab_protocol_v2.ipynb}) est également fourni.
+
+\subsection{Reproductibilité}
+
+Les artefacts suivants sont conservés :
+\begin{itemize}[leftmargin=1.4em]
+  \item les prompts et les références (\code{data/}) ;
+  \item les générations brutes et les paramètres (\code{runs/core/}) ;
+  \item les résultats bruts Semgrep et Bandit (\code{results/findings/raw/}) ;
+  \item les résultats normalisés et les métriques (\code{results/}) ;
+  \item les annotations (\code{annotations/}) ;
+  \item le code source et les fichiers de configuration (\code{src/}, \code{configs/}).
+\end{itemize}
+
+Les versions des modèles sont fixées par leur identifiant Hugging Face. Les versions de Semgrep et Bandit sont enregistrées dans le journal. Les résultats numériques du rapport sont générés automatiquement à partir de ces artefacts ; aucune valeur n'est saisie manuellement.

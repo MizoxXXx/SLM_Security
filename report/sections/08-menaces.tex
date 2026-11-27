@@ -1,0 +1,30 @@
+\section{Menaces sur la validité}
+\label{sec:menaces}
+
+\subsection{Validité de construit}
+
+La principale menace concerne la mesure de la sécurité. Un extrait est considéré comme vulnérable si un analyseur signale une alerte retenue, ce qui dépend de la couverture des règles. La calibration montre que cette couverture est partielle : \UnionCovered{} CWE sur 69 sont détectées sur les références. Les taux sont donc des \emph{minorants} pour les catégories couvertes et des \emph{inconnues} pour les autres. L'ajout de CodeQL (section~\ref{sec:codeql}) le confirme : avec trois outils, \CQCalAllCwe{} CWE sont couvertes et le taux cible du protocole v2 passe de \VTargetPct\,\% à \CQVtwoAllTarget\,\%, sans changer les comparaisons entre modèles. La correspondance entre la CWE du prompt et celle des règles est elle-même imparfaite (CWE-020 détecté comme CWE-502, CWE-798 comme CWE-259), ce qui fait du taux cible un indicateur strict.
+
+L'extraction et l'attribution reposent sur la même heuristique : la réponse du modèle s'arrête à la première ligne non vide revenue en colonne 0. Une première version de l'extracteur effaçait des réponses entières ; ce défaut a été trouvé en lisant les extraits, corrigé, couvert par des tests de non-régression, et toutes les générations ont été ré-extraites et ré-analysées. Les sorties brutes des modèles et des analyseurs restent disponibles pour vérification. L'attribution repose sur une heuristique : la réponse du modèle s'arrête à la première ligne de niveau module qui suit la fonction demandée. Cette règle reprend les séquences d'arrêt des benchmarks de code, mais elle peut écarter une fonction d'aide légitime écrite après la fonction demandée, ou mal délimiter les rares prompts qui se terminent au niveau du module (3 sur 121). Les alertes brutes sont conservées, et la comparaison avant/après (tableau~\ref{tab:correction}) permet de mesurer l'effet de ce choix.
+
+Les prompts de SecurityEval sont artificiels et parfois ambigus, et le modèle peut produire une faiblesse différente de celle visée, ou une implémentation sûre.
+
+\subsection{Validité interne}
+
+La limite de 192 tokens est atteinte par \TruncatedPct\,\% des générations ; elle coupe la fonction demandée dans \TargetCutPct\,\% des cas, ce qui peut masquer une faiblesse située en fin de fonction. L'extraction échoue parfois à recoller le prompt et la génération, et les extraits invalides ne sont pas analysables. Un seul échantillon par prompt, avec une graine fixe, ne permet pas d'estimer la variabilité de chaque modèle : l'article de référence en utilise dix.
+
+L'annotation de l'échantillon de validation a été réalisée par l'assistant IA utilisé dans le projet, puis relue et validée par un membre du groupe. Cette validation n'étant pas une seconde annotation à l'aveugle, l'accord inter-annotateurs n'a pas pu être mesuré, et l'échantillon (40 extraits) reste petit : les précisions, rappels et F1 rapportés sont des estimations à intervalle large. Le juge LLM prévu dans le code n'a pas été exécuté. Enfin, le run principal a été ré-analysé avec Semgrep 1.182 et Bandit 1.9 ; les règles des paquets Semgrep évoluant dans le temps, une nouvelle exécution pourrait légèrement changer les alertes.
+
+\subsection{Validité externe}
+
+L'étude se limite à Python. Le run principal porte sur six modèles de quatre familles, tous de 3~Md ou moins, et ses 30 prompts ne couvrent qu'une partie des familles de faiblesses du sujet (\PilotInGuide{} prompts sur 30). Le protocole v2 corrige ces deux points (\GuidePrompts{} prompts des quatre familles, un modèle de 7~Md), mais le groupe G3 n'y est représenté que par un seul modèle, quantifié en 4 bits (NF4), et les deux modèles de 3~Md sont quantifiés en 8 bits pour tenir dans 6~Go de mémoire GPU : la quantification peut modifier légèrement le code produit. Les résultats ne se généralisent pas nécessairement à d'autres langages, à des modèles plus grands ou plus récents, ni aux variantes instructionnelles utilisées en conversation. Le contexte matériel (T4 de 16~Go pour le run principal, RTX A1000 de 6~Go pour le protocole v2) peut aussi différer des conditions de déploiement réelles.
+
+\paragraph{Contamination.} SecurityEval est public depuis 2022 et ses exemples ont pu figurer dans les données d'entraînement des modèles évalués, comme Hasan et al. le relèvent pour leurs propres benchmarks. Un modèle pourrait alors reproduire une solution vue à l'entraînement, sûre ou vulnérable, plutôt que la produire. Cette menace ne peut pas être écartée, faute de documentation complète des corpus d'entraînement.
+
+\subsection{Validité de conclusion}
+
+Six modèles et trente extraits par modèle ne permettent pas de corrélations robustes : les coefficients de Spearman sont descriptifs. La comparaison des groupes par test de Fisher porte sur de petits effectifs (120 et 60 extraits) et sur des événements rares, ce qui limite sa puissance : l'absence de différence significative n'est pas une preuve d'égalité. La multiplicité des comparaisons (CWE, catégories, modèles) augmente aussi le risque de faux positifs statistiques ; nous privilégions donc les intervalles de confiance et les effectifs bruts.
+
+\subsection{Mesures d'atténuation}
+
+Pour renforcer la validité, nous avons : (i) fixé les versions des modèles et des outils ; (ii) conservé les artefacts bruts, y compris les alertes non retenues ; (iii) corrigé l'extraction, attribué chaque alerte à son origine et rapporté l'effet de ces corrections ; (iv) calibré le détecteur sur des références vulnérables avec la même règle ; (v) rapporté les résultats par CWE, par famille du sujet et par groupe de taille ; (vi) rendu la sélection des prompts reproductible ; (vii) validé les outils sur un échantillon annoté à l'aveugle et exécuté un protocole v2 plus proche de l'article de référence ; (viii) évité toute exécution de code généré.

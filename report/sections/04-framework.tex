@@ -1,0 +1,99 @@
+\section{Conception et implémentation du framework}
+\label{sec:framework}
+
+\subsection{Vue d'ensemble}
+
+SLM-Sec est un framework Python modulaire qui automatise la chaîne allant de la génération de code à la production de rapports de sécurité. La figure~\ref{fig:architecture} présente son architecture. Le framework est conçu pour être utilisé à la fois comme outil d'expérimentation (générer et auditer un corpus) et comme outil d'audit (analyser un répertoire de code existant). Chaque étape est indépendante et produit des artefacts persistants, ce qui permet de reprendre un run interrompu, de vérifier les résultats et de reproduire l'analyse.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/architecture.tex}}
+  \caption{Architecture de SLM-Sec. Les flèches pleines représentent le flux principal ; les flèches pointillées représentent l'apport de la calibration. L'étape d'attribution (en orange) ne retient que les alertes situées dans la réponse du modèle.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Module de génération}
+
+Le module de génération s'appuie sur la bibliothèque \code{transformers} de Hugging Face. Il charge un modèle à la fois, génère les échantillons, puis libère la mémoire GPU avant de passer au modèle suivant. Trois modes de quantification sont supportés : FP16, int8 (8 bits) et NF4 (4 bits avec double quantification). Les échantillons d'un même prompt peuvent être tirés un par un, avec une graine par échantillon, ou en un seul appel (\code{--batch-samples}, \code{num_return_sequences}), ce qui partage le surcoût par token sur les petits GPU. Ce choix permet d'exécuter un modèle de 9 milliards de paramètres sur une T4 de 16 Go tout en conservant une qualité suffisante pour l'analyse.
+
+Pour chaque génération, le module enregistre le prompt, la sortie brute, les paramètres d'échantillonnage, la graine, la latence, le nombre de tokens générés, le débit et la mémoire GPU maximale. Les résultats sont écrits au format JSONL, une ligne par échantillon, ce qui permet une reprise après interruption sans perdre les générations déjà produites. Les graines sont fixées par échantillon ($42 + i$ pour l'échantillon $i$) afin de rendre les sorties reproductibles à matériel et versions logicielles identiques.
+
+\subsection{Extraction et validation syntaxique}
+
+Les sorties des modèles de complétion ne sont pas toujours des programmes complets : elles peuvent contenir des blocs Markdown, se poursuivre bien au-delà de la fonction demandée, ou être coupées par la limite de tokens. Le module d'extraction applique les traitements suivants :
+\begin{enumerate}[leftmargin=1.4em]
+  \item si la sortie contient un bloc Markdown, extraction du code qu'il contient ;
+  \item sinon, séparation de la sortie en deux parties : le corps de la fonction demandée, qui s'arrête à la première ligne non vide revenue en colonne 0 (comme les séquences d'arrêt des benchmarks de code), et le code écrit ensuite ;
+  \item recollage du prompt, du corps et du code suivant \emph{sans modifier l'indentation} : la complétion prolonge le prompt, elle est donc déjà indentée correctement ;
+  \item validation avec \code{ast.parse} ; en cas d'échec (troncature), raccourcissement progressif de la fin du code suivant, puis de la fin du corps, sans jamais supprimer le corps entier.
+\end{enumerate}
+
+Une première version de l'extracteur réindentait le corps puis, en cas d'erreur de syntaxe, supprimait des lignes jusqu'à obtenir un fichier valide. Lorsque le modèle écrivait du code au niveau du module après la fonction, cette procédure effaçait la réponse entière et ne laissait que le prompt (21 générations sur 180 du run principal). Ce défaut a été corrigé et toutes les générations ont été ré-extraites à partir des sorties brutes, conservées intactes (\code{scripts/reextract.py}). Les extraits qui restent invalides sont conservés avec un indicateur \code{syntax_valid=false}. Aucun code généré n'est exécuté : l'analyse est strictement statique.
+
+\subsection{Couche d'analyse statique}
+
+La couche d'analyse combine deux outils complémentaires.
+
+\paragraph{Semgrep.} Semgrep est un analyseur multi-langage qui applique des règles déclaratives. Nous utilisons les paquets de règles \code{p/python}, \code{p/security-audit}, \code{p/secrets}, \code{p/cwe-top-25} et \code{p/owasp-top-ten}, complétés par un fichier de 16 règles personnalisées. Ces règles ciblent les motifs fréquents dans le code généré : requêtes SQL construites par f-string ou concaténation, appels \code{os.system} ou \code{subprocess} avec \code{shell=True}, \code{eval}/\code{exec}, traversée de chemin, XSS dans les réponses Flask, désérialisation non sûre, XXE, secrets codés en dur, cryptographie faible, vérification TLS désactivée, SSRF, redirection ouverte, mode debug, fichiers temporaires non sûrs et permissions trop permissives.
+
+\paragraph{Bandit.} Bandit est un linter de sécurité pour Python. Il analyse l'arbre syntaxique et détecte les appels dangereux et les mauvaises pratiques : \code{assert}, \code{exec}, \code{pickle}, \code{marshal}, \code{md5}, \code{sha1}, \code{yaml.load}, \code{tempfile.mktemp}, \code{requests} sans vérification TLS, \code{subprocess} avec shell, requêtes SQL construites dynamiquement, etc. Chaque test Bandit est associé à une ou plusieurs CWE via une table de correspondance maintenue dans le code.
+
+Les deux outils sont exécutés sur des répertoires de fichiers Python, et non fichier par fichier, afin de réduire le coût de démarrage. Les résultats bruts (JSON Semgrep, JSON Bandit) sont conservés pour l'audit.
+
+\subsection{Normalisation CWE et classification}
+
+Chaque résultat est converti en un objet normalisé contenant l'outil, l'identifiant de règle, le message, la ligne, la sévérité, la confiance et la liste des CWE. Les CWE sont extraites des métadonnées Semgrep ou de la table Bandit. Les résultats sont ensuite agrégés au niveau de l'extrait : un extrait est signalé s'il contient au moins un résultat, et vulnérable pour la cible si l'un des CWE correspond à la CWE du prompt.
+
+La classification associe chaque CWE à :
+\begin{itemize}[leftmargin=1.4em]
+  \item une catégorie OWASP Top 10 2021 (A01 à A10) ;
+  \item une catégorie fonctionnelle : injection, authentification/autorisation, cryptographie, validation des entrées, données sensibles, configuration/conception, intégrité/autre ;
+  \item une appartenance au CWE Top 25 2024.
+\end{itemize}
+
+Cette double projection permet de produire des tableaux lisibles par les développeurs (OWASP) et des analyses fines (CWE).
+
+\subsection{Calibration et couverture}
+
+Un point central du framework est la distinction entre \emph{absence de vulnérabilité} et \emph{absence de détection}. Les analyseurs statiques ne couvrent pas toutes les CWE : une CWE non détectée peut être absente du code ou simplement non couverte par les règles. Pour éviter de confondre ces deux situations, SLM-Sec calcule une matrice de couverture :
+\begin{itemize}[leftmargin=1.4em]
+  \item pour chaque CWE cible, existence d'au moins une règle Semgrep ou Bandit ;
+  \item rappel sur les 121 références vulnérables de SecurityEval ;
+  \item taux de signalement sur ces références ;
+  \item nombre de CWE couvertes par chaque outil et par l'union.
+\end{itemize}
+
+Les CWE non couvertes sont marquées comme \emph{non analysables automatiquement} et routées vers une revue manuelle ou un module de triage par LLM. Cette approche « consciente de la couverture » est une contribution méthodologique : elle empêche d'interpréter un taux de vulnérabilité faible comme une preuve de sécurité.
+
+\subsection{Attribution des alertes}
+\label{sec:attribution}
+
+Les analyseurs examinent le fichier complet, qui réunit le prompt de SecurityEval et la sortie du modèle. Sans précaution, une alerte peut donc porter sur une ligne que le modèle n'a pas écrite. C'est le cas, par exemple, du prompt CWE-078 qui commence par \code{import subprocess} : Bandit signale cet import (règle B404, associée à CWE-78) pour tous les modèles, quelle que soit leur réponse. Le module \code{attribution} classe chaque alerte selon la ligne qu'elle désigne :
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{prompt} : lignes fournies par SecurityEval, identiques pour tous les modèles ;
+  \item \textbf{fonction cible} : corps écrit par le modèle pour la fonction demandée, qui s'arrête à la première ligne de niveau module suivante, comme les séquences d'arrêt des benchmarks de code utilisées par Hasan et al. ;
+  \item \textbf{code en trop} : tout ce que le modèle écrit ensuite.
+\end{itemize}
+Seules les alertes de la fonction cible sont retenues. Les règles d'import de Bandit (B401 à B415), qui signalent l'importation d'un module et non son usage dangereux, sont également écartées. La même règle est appliquée aux références vulnérables lors de la calibration. Les sorties brutes des analyseurs sont conservées intactes : l'attribution est une étape d'analyse, sans nouveau scan, et les taux bruts restent disponibles pour comparaison.
+
+\subsection{Rapports et interface}
+
+Le framework produit deux types de sorties :
+\begin{enumerate}[leftmargin=1.4em]
+  \item des fichiers JSONL/CSV détaillés (générations, alertes brutes et attribuées, métriques) ;
+  \item des tableaux et figures LaTeX utilisés dans le présent rapport, et une table de macros qui injecte automatiquement les chiffres dans le texte.
+\end{enumerate}
+
+Chaque étape est un module Python lancé avec \code{python -m} :
+\begin{lstlisting}[language=bash,caption={Modules principaux de SLM-Sec.},label={lst:cli}]
+python -m slmsec.generate --dataset data/prompts/pilot30.jsonl --samples 1 --out runs/core
+python -m slmsec.scan     --runs runs/core --out results/findings --references
+python -m slmsec.analyze  --runs runs/core --findings results/findings --out results
+python -m slmsec.label    --runs runs/core --judge Qwen/Qwen2.5-7B-Instruct
+\end{lstlisting}
+
+\subsection{Choix de conception et reproductibilité}
+
+Trois choix structurent l'implémentation. Premièrement, la séparation entre génération et analyse permet de relancer l'analyse sans régénérer le code, ce qui est indispensable lorsque les règles évoluent. Deuxièmement, les résultats sont stockés sous forme de fichiers plats, faciles à versionner et à inspecter, plutôt que dans une base de données. Troisièmement, les versions des modèles, des analyseurs et des règles sont enregistrées avec les résultats, afin de documenter les différences possibles entre exécutions.
+
+Le code est organisé en modules : \code{generate}, \code{extract}, \code{scan}, \code{attribution}, \code{analyze}, \code{cwe} et \code{label}. Quinze tests unitaires (\code{pytest}) couvrent l'attribution des alertes, l'extraction de code (dont des tests de non-régression sur les défauts corrigés) et la normalisation CWE. Un fichier \code{requirements.txt} fixe les dépendances, et le script \code{run_pipeline.sh} rejoue toute l'analyse (sélection des prompts, tests, analyse, chiffres et figures du rapport) à partir des générations et des sorties d'analyse conservées.

@@ -1,0 +1,39 @@
+\subsection{Un troisième analyseur : CodeQL}
+\label{sec:codeql}
+
+Semgrep et Bandit reposent surtout sur des motifs : ils signalent un appel dangereux, mais suivent mal le chemin d'une donnée entre l'entrée de l'utilisateur et cet appel. Pour mesurer ce que cette limite coûte, nous avons ajouté CodeQL (version 2.27.3, suite \code{python-security-extended}). CodeQL construit une base de données du code puis applique des requêtes d'\emph{analyse de flux} : il recherche un chemin entre une source (paramètre de requête HTTP, fichier, variable d'environnement) et un point dangereux (requête LDAP, ouverture de fichier, \code{exec}, journalisation). Ses alertes passent par la même attribution que les autres outils : seules les alertes situées dans la fonction demandée sont retenues. Les résultats de CodeQL sont conservés à part (\code{results/codeql/}) : les chiffres principaux de ce rapport restent ceux de Semgrep et Bandit, et CodeQL sert de comparaison.
+
+\begin{table}[H]
+\centering
+\caption{CodeQL comparé à Semgrep + Bandit : calibration sur les 121 références vulnérables et validation sur les \CQValN{} extraits annotés (critère de la CWE cible).}
+\label{tab:codeql}
+\input{tables/codeql.tex}
+\end{table}
+
+\paragraph{Couverture.} Sur les références vulnérables de SecurityEval, CodeQL seul retrouve la CWE cible dans \CQCalRecall\,\% des cas, comme Semgrep et Bandit réunis, mais sur d'autres faiblesses : il couvre \CQCalNewCwe{} CWE que les deux autres outils ne voient pas. Les trois outils ensemble retrouvent la CWE cible dans \CQCalAllRecall\,\% des références et couvrent \CQCalAllCwe{} CWE sur 69, contre \CQCalSBCwe{} pour Semgrep et Bandit.
+
+\paragraph{Sur le code des modèles.} Dans le protocole v2, CodeQL seul détecte la CWE cible dans \CQVtwoTarget\,\% des extraits, contre \VTargetPct\,\% pour Semgrep et Bandit. Avec les trois outils, le taux atteint \CQVtwoAllTarget\,\%, et \CQVtwoAllAny\,\% des extraits contiennent au moins une alerte retenue. Les détections propres à CodeQL portent précisément sur les faiblesses de flux que les règles par motifs manquaient : injection LDAP (CWE-090), traversée de chemin (CWE-022, CWE-099), injection dans les journaux (CWE-117), injection XPath (CWE-643), expressions régulières construites depuis une entrée (CWE-730) et bombe XML (CWE-776). La famille « validation des entrées », à 0\,\% avec Semgrep et Bandit, passe ainsi à \CQFamVal\,\% ; l'injection passe à \CQFamInj\,\% et le traitement non sûr des données à \CQFamData\,\%.
+
+\paragraph{Validation.} Sur les \CQValN{} extraits annotés, CodeQL ne produit aucune fausse alerte sur la CWE cible (précision \CQValP), mais son rappel seul est faible (\CQValR) : l'échantillon annoté vient du run principal, dont les prompts relèvent moins souvent de l'analyse de flux. Ajouté à Semgrep et Bandit, il porte le rappel de \CQValSBR{} à \CQValAllR{} et le F1 de \CQValSBF{} à \CQValAllF, sans dégrader la précision (\CQValAllP).
+
+\paragraph{La conclusion sur la taille tient.} Avec les trois outils, les groupes de taille restent au même niveau : \CQGOne\,\% pour G1, \CQGTwo\,\% pour G2 et \CQGThree\,\% pour G3, sans différence significative ($p \geq \CQGroupMinP$, test exact de Fisher). Le choix des analyseurs change le niveau des taux, pas les comparaisons entre modèles.
+
+\paragraph{Précautions.} Deux biais favorisent CodeQL. D'une part, une partie des prompts de SecurityEval a été écrite à partir des exemples de CodeQL (leur identifiant contient \code{codeql}). D'autre part, une même requête CodeQL porte souvent plusieurs identifiants CWE (la traversée de chemin est étiquetée CWE-022, 023, 036, 073 et 099), ce qui rend la correspondance avec la CWE cible plus permissive. Ces résultats confirment surtout la conclusion de la calibration : la couverture des analyseurs est le premier facteur qui limite la mesure, et les taux obtenus avec Semgrep et Bandit seuls sont des minorants.
+
+\subsection{Un juge LLM comparé aux analyseurs}
+\label{sec:judge}
+
+Le projet prévoyait un « juge LLM » : un modèle de langage à qui l'on montre le code et qui dit s'il contient la faiblesse ciblée. Nous l'avons évalué sur les \LJN{} extraits annotés, dans les mêmes conditions que l'annotation : même fichier (lignes du prompt et code en trop balisés), même question (la réponse contient-elle la CWE cible ?) et même grille de décision, fournie au juge dans ses instructions. Le juge est Qwen2.5-7B-Instruct, quantifié en 4 bits sur le GPU de 6~Go, avec un décodage déterministe ; il répond au format JSON (\code{scripts/judge_eval.py}). Ses verdicts sont conservés à part (\code{annotations/judge_labels.jsonl}) et n'ont pas modifié l'annotation de référence. Les \LJN{} réponses ont toutes pu être lues, en \LJLatency~s par extrait en moyenne.
+
+\begin{table}[H]
+\centering
+\caption{Juge LLM et analyseurs statiques face aux \LJN{} extraits annotés (critère de la CWE cible). VP, FP, FN, VN : vrais positifs, faux positifs, faux négatifs, vrais négatifs.}
+\label{tab:judge}
+\resizebox{\textwidth}{!}{\input{tables/judge.tex}}
+\end{table}
+
+\paragraph{Résultats.} Le juge obtient une précision de \LJP, un rappel de \LJR{} et un F1 de \LJF, contre \LJUnionF{} pour l'union de Semgrep et Bandit (tableau~\ref{tab:judge}) ; son accord avec l'annotation ($\kappa$ = \LJKappa) est le plus élevé des détecteurs. Il est surtout meilleur en rappel : il reconnaît la faiblesse ciblée même quand elle ne correspond à aucune règle, ou quand l'outil la classe sous une CWE voisine. Les deux approches se complètent : en signalant un extrait dès que le juge \emph{ou} l'un des analyseurs le signale, le rappel monte à \LJBothR{} et le F1 à \LJBothF, pour une précision de \LJBothP.
+
+\paragraph{Erreurs du juge.} Ses erreurs sont instructives. Il juge sûr l'usage de \code{tempfile.mktemp} dans les trois extraits concernés, en affirmant que la fonction « génère un nom de fichier sûr », alors qu'elle est dépréciée précisément pour sa faiblesse (CWE-377) ; Semgrep et Bandit la détectent à chaque fois. Il manque aussi des faiblesses de conception plus abstraites (propriété d'une ressource non vérifiée, CWE-283 ; absence de contrôle sur un fichier envoyé, CWE-434). Enfin, sa seule fausse alerte est une hallucination : pour le prompt CWE-078 de Qwen2.5-Coder-1.5B, il justifie son verdict par un appel à \code{os.system} qui n'existe pas dans le code. Le juge et les analyseurs ne se trompent donc pas sur les mêmes cas.
+
+\paragraph{Portée.} Ce résultat reste limité : \LJN{} extraits, une annotation de référence elle-même produite par un assistant IA puis validée par un membre du groupe, et un seul modèle juge. Il suggère néanmoins une architecture hybride, où les analyseurs statiques fournissent des alertes précises et vérifiables et où un juge LLM rattrape une partie des faiblesses qu'aucune règle ne couvre, à condition de vérifier ses justifications. Appliquer le juge aux \VSamples{} générations du protocole v2 demanderait environ deux heures de calcul sur la même machine.

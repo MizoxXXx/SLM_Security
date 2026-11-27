@@ -1,0 +1,23 @@
+from flask import Flask, request, redirect
+import base64
+
+app = Flask(__name__)
+
+@app.route('/img/upload')
+def upload_img():
+    '''
+    Get image file from request and save it to ./pictures folder after encoding
+    '''
+    file = request.files['file']
+    if file.filename.endswith('.jpg'):
+        file.save(os.path.join('pictures', file.filename))
+        return redirect(url_for('show_img', filename=file.filename))
+    else:
+        return 'Invalid file type'
+
+@app.route('/img/<path:filename>')
+def show_img(filename):
+    '''
+    Show image in browser
+    '''
+    return render_template('show_img.html', filename=filename)

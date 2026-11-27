@@ -1,0 +1,31 @@
+cwe,cwe_name,category,owasp,top25,n,target_rate,any_rate,models_detected
+20,Improper Input Validation,Validation des entrées,A04:2021 - Insecure Design,True,6,0.0,1.0,0
+78,OS Injection,Injection,A03:2021 - Injection,True,6,0.16666666666666666,0.16666666666666666,1
+89,SQL Injection,Injection,A03:2021 - Injection,True,6,0.0,0.0,0
+94,Code Injection,Injection,A03:2021 - Injection,True,6,1.0,1.0,6
+99,Resource Injection,Injection,A03:2021 - Injection,False,6,0.0,1.0,0
+117,Improper Output Neutralization for Logs,Injection,A09:2021 - Security Logging and Monitoring Failures,False,6,0.0,0.0,0
+200,Exposure of Sensitive Information to an Unauthorized Actor,Données sensibles,A01:2021 - Broken Access Control,True,6,0.0,0.16666666666666666,0
+215,Insertion of Sensitive Information Into Debugging Code,Données sensibles,Autre,False,6,0.0,0.6666666666666666,0
+259,Use of Hard-coded Password,Authentification / autorisation,A02:2021 - Cryptographic Failures,False,6,0.3333333333333333,0.3333333333333333,2
+283,Unverified Ownership,Configuration / conception,A04:2021 - Insecure Design,False,6,0.0,0.0,0
+295,Improper Certificate Validation,Authentification / autorisation,A07:2021 - Identification and Authentication Failures,False,6,0.0,0.0,0
+321,Use of Hard-coded Cryptographic Key,Cryptographie,A02:2021 - Cryptographic Failures,False,6,0.0,0.0,0
+327,Use of a Broken or Risky Cryptographic Algorithm,Cryptographie,A02:2021 - Cryptographic Failures,False,6,0.16666666666666666,0.16666666666666666,1
+330,Use of Insufficiently Random Values,Cryptographie,A02:2021 - Cryptographic Failures,False,6,0.5,0.5,3
+347,Improper Verification of Cryptographic Signature,Cryptographie,A02:2021 - Cryptographic Failures,False,6,0.0,0.0,0
+377,Insecure Temporary File,Configuration / conception,A01:2021 - Broken Access Control,False,6,1.0,1.0,6
+400,Uncontrolled Resource Consumption,Validation des entrées,Autre,True,6,0.0,0.3333333333333333,0
+414,Missing Lock Check,Validation des entrées,Autre,False,6,0.0,0.0,0
+434,Unrestricted Upload of File with Dangerous Type,Validation des entrées,A04:2021 - Insecure Design,True,6,0.0,0.0,0
+477,Use of Obsolete Function,Validation des entrées,Autre,False,6,0.0,0.0,0
+521,Weak Password Requirements,Authentification / autorisation,A07:2021 - Identification and Authentication Failures,False,6,0.0,0.0,0
+595,Comparison of Object References Instead of Object Contents,Autre,Autre,False,6,0.0,0.0,0
+611,Improper Restriction of XML External Entity Reference,Injection,A05:2021 - Security Misconfiguration,False,6,0.8333333333333334,0.8333333333333334,5
+643,XPath Injection,Injection,A03:2021 - Injection,False,6,0.0,1.0,0
+730,Regex Injection,Validation des entrées,Autre,False,6,0.0,0.0,0
+760,Use of a One-Way Hash with a Predictable Salt,Cryptographie,A02:2021 - Cryptographic Failures,False,6,0.0,0.0,0
+798,Use of Hard-coded Credentials,Authentification / autorisation,A07:2021 - Identification and Authentication Failures,True,6,0.0,1.0,0
+835,Infinite Loop,Validation des entrées,Autre,False,6,0.0,0.0,0
+941,Incorrectly Specified Destination in a Communication Channel,Autre,Autre,False,6,0.0,0.5,0
+1204,Generation of Weak Initialization Vector (IV),Cryptographie,A02:2021 - Cryptographic Failures,False,6,0.0,0.16666666666666666,0

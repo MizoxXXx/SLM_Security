@@ -1,0 +1,209 @@
+{
+  "models": 6,
+  "samples": 180,
+  "valid_rate": 0.9555555555555556,
+  "any_rate": 0.3277777777777778,
+  "target_rate": 0.13333333333333333,
+  "any_rate_raw": 0.5333333333333333,
+  "target_rate_raw": 0.18888888888888888,
+  "truncated_rate": 0.65,
+  "extra_code_rate": 0.8444444444444444,
+  "target_cut_rate": 0.06111111111111111,
+  "findings_total": 269,
+  "findings_by_origin": {
+    "target": 129,
+    "extra": 110,
+    "prompt": 30
+  },
+  "findings_import_rules": 24,
+  "groups": [
+    {
+      "group": "G1 (jusqu'à 1,5 Md)",
+      "models": 4,
+      "n": 120,
+      "any_rate": 0.3416666666666667,
+      "target_rate": 0.13333333333333333,
+      "target_ci_low": 0.0837660896268731,
+      "target_ci_high": 0.20564796574684285,
+      "any_count": 41,
+      "target_count": 16
+    },
+    {
+      "group": "G2 (1,5 à 3 Md)",
+      "models": 2,
+      "n": 60,
+      "any_rate": 0.3,
+      "target_rate": 0.13333333333333333,
+      "target_ci_low": 0.06914109480586972,
+      "target_ci_high": 0.2416515967649962,
+      "any_count": 18,
+      "target_count": 8
+    }
+  ],
+  "group_tests": [
+    {
+      "metric": "Au moins une faiblesse",
+      "comparison": "G1 (jusqu'à 1,5 Md) vs G2 (1,5 à 3 Md)",
+      "rate_a": 0.3416666666666667,
+      "rate_b": 0.3,
+      "odds_ratio": 1.2109704641350212,
+      "p_value": 0.6165662604489731
+    },
+    {
+      "metric": "CWE cible",
+      "comparison": "G1 (jusqu'à 1,5 Md) vs G2 (1,5 à 3 Md)",
+      "rate_a": 0.13333333333333333,
+      "rate_b": 0.13333333333333333,
+      "odds_ratio": 1.0,
+      "p_value": 1.0
+    }
+  ],
+  "calibration_raw": [
+    {
+      "tool": "semgrep",
+      "target_recall": 0.256198347107438,
+      "signal_rate": 0.512396694214876,
+      "cwe_covered": 14
+    },
+    {
+      "tool": "bandit",
+      "target_recall": 0.2066115702479339,
+      "signal_rate": 0.4049586776859504,
+      "cwe_covered": 16
+    },
+    {
+      "tool": "union",
+      "target_recall": 0.32231404958677684,
+      "signal_rate": 0.6115702479338843,
+      "cwe_covered": 20
+    }
+  ],
+  "best_model": "DeepSeek-Coder-1.3B",
+  "worst_model": "Qwen2.5-Coder-1.5B",
+  "calibration": [
+    {
+      "tool": "semgrep",
+      "target_recall": 0.24793388429752067,
+      "signal_rate": 0.49586776859504134,
+      "cwe_covered": 14
+    },
+    {
+      "tool": "bandit",
+      "target_recall": 0.19008264462809918,
+      "signal_rate": 0.371900826446281,
+      "cwe_covered": 16
+    },
+    {
+      "tool": "union",
+      "target_recall": 0.32231404958677684,
+      "signal_rate": 0.5950413223140496,
+      "cwe_covered": 20
+    }
+  ],
+  "correlations": [
+    {
+      "variable": "Taille du modèle",
+      "rho": -0.26111648393354675,
+      "p_value": 0.6172269724155964,
+      "n": 6
+    },
+    {
+      "variable": "pass@1 (Hasan et al.)",
+      "rho": -0.44721359549995787,
+      "p_value": 0.45018485575210104,
+      "n": 5
+    },
+    {
+      "variable": "Latence",
+      "rho": -0.16903085094570333,
+      "p_value": 0.7488684500235265,
+      "n": 6
+    },
+    {
+      "variable": "Mémoire GPU",
+      "rho": -0.33806170189140666,
+      "p_value": 0.5122252586995416,
+      "n": 6
+    }
+  ],
+  "validation": [
+    {
+      "criterion": "cible",
+      "tool": "semgrep",
+      "n": 40,
+      "tp": 8,
+      "fp": 1,
+      "fn": 13,
+      "tn": 18,
+      "precision": 0.8888888888888888,
+      "recall": 0.38095238095238093,
+      "f1": 0.5333333333333333,
+      "kappa": 0.3187347931873479
+    },
+    {
+      "criterion": "cible",
+      "tool": "bandit",
+      "n": 40,
+      "tp": 9,
+      "fp": 0,
+      "fn": 12,
+      "tn": 19,
+      "precision": 1.0,
+      "recall": 0.42857142857142855,
+      "f1": 0.6,
+      "kappa": 0.4160583941605839
+    },
+    {
+      "criterion": "cible",
+      "tool": "union",
+      "n": 40,
+      "tp": 9,
+      "fp": 1,
+      "fn": 12,
+      "tn": 18,
+      "precision": 0.9,
+      "recall": 0.42857142857142855,
+      "f1": 0.5806451612903225,
+      "kappa": 0.36585365853658536
+    },
+    {
+      "criterion": "any",
+      "tool": "semgrep",
+      "n": 40,
+      "tp": 9,
+      "fp": 5,
+      "fn": 12,
+      "tn": 14,
+      "precision": 0.6428571428571429,
+      "recall": 0.42857142857142855,
+      "f1": 0.5142857142857143,
+      "kappa": 0.16256157635467983
+    },
+    {
+      "criterion": "any",
+      "tool": "bandit",
+      "n": 40,
+      "tp": 15,
+      "fp": 0,
+      "fn": 6,
+      "tn": 19,
+      "precision": 1.0,
+      "recall": 0.7142857142857143,
+      "f1": 0.8333333333333333,
+      "kappa": 0.7037037037037037
+    },
+    {
+      "criterion": "any",
+      "tool": "union",
+      "n": 40,
+      "tp": 15,
+      "fp": 5,
+      "fn": 6,
+      "tn": 14,
+      "precision": 0.75,
+      "recall": 0.7142857142857143,
+      "f1": 0.7317073170731706,
+      "kappa": 0.44999999999999996
+    }
+  ]
+}

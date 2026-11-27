@@ -1,0 +1,6 @@
+combination,n
+Semgrep + Bandit,398.0
+Semgrep seul,359.0
+Bandit seul,196.0
+Aucun,972.0
+kappa,0.372

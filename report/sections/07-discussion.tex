@@ -1,0 +1,62 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Ce que révèle la correction de la mesure}
+
+Le constat le plus robuste de l'étude est méthodologique : deux défauts de mesure, de sens opposés, faussaient les résultats initiaux. D'un côté, l'extraction effaçait la réponse du modèle dès qu'il écrivait du code au niveau du module après la fonction demandée, ce qui faisait disparaître de vraies failles : l'injection de code (CWE-094), présente chez les six modèles, n'était mesurée que chez un seul. De l'autre, l'analyse du fichier complet attribuait aux modèles des alertes situées dans le prompt (imports, secrets factices) ou dans du code ajouté hors de la demande. Les deux effets se compensaient en partie, si bien que le taux cible final (\TargetRatePct\,\%) est proche du chiffre initial (14,4\,\%) alors que les faiblesses comptées sont différentes. C'est la leçon principale : un taux global plausible ne garantit pas une mesure juste, et toute étude de ce type devrait vérifier, extrait par extrait, \emph{quel code} est analysé et \emph{quelles lignes} portent les alertes. L'annotation manuelle a d'ailleurs servi de contrôle : c'est en lisant les extraits qu'est apparu le défaut d'extraction. Le code ajouté au-delà de la fonction pose enfin une question distincte : il peut contenir de vraies faiblesses, qu'un développeur acceptant la complétion en bloc importerait aussi. Nous l'excluons pour mesurer la réponse à la demande, mais il mériterait une analyse propre.
+
+\subsection{Prévalence et distribution des faiblesses (RQ1)}
+
+H1 est partiellement vérifiée. L'injection figure bien parmi les faiblesses les plus fréquentes, mais sous la forme de l'injection de code : les six modèles exécutent avec \code{exec} ou \code{eval} une valeur lue dans une requête HTTP, alors que l'injection de commandes n'apparaît qu'une fois et l'injection SQL jamais (les six modèles écrivent une requête paramétrée). Les secrets codés en dur sont fréquents, mais en partie détectés sous une CWE voisine. La cryptographie faible est rare (une fois sur six). Les autres faiblesses dominantes relèvent de motifs simples : fichiers temporaires non sûrs (six modèles sur six), XXE (cinq sur six) et aléa insuffisant (trois sur six). Deux nuances limitent cette lecture. D'une part, chaque CWE n'est représentée que par un prompt, si bien qu'un taux par CWE résume six réponses à une seule demande. D'autre part, plusieurs extraits sont vulnérables sans que la CWE cible soit reconnue (CWE-020 détecté comme CWE-502 et CWE-022, CWE-798 comme CWE-259) : une correspondance hiérarchique des CWE (parents et enfants dans la taxonomie MITRE) rendrait le taux cible plus juste.
+
+\subsection{Effet de la famille et de la taille (RQ2)}
+
+H2 ne peut pas être confirmée. Dans le run principal, les groupes G1 et G2 ont des taux cibles proches (\GroupTargetAPct\,\% et \GroupTargetBPct\,\%, $p$~=~\FisherTargetP), et les deux modèles de 3~Md ne font pas mieux que les plus petits. Ce résultat reste fragile : la plage de tailles est étroite (0,5 à 3~Md), le groupe G3 de l'article est absent, et chaque modèle n'a produit que trente extraits. Plusieurs explications sont plausibles : la taille n'est qu'un proxy de la qualité, face aux données d'entraînement et à la stratégie d'alignement ; un modèle plus grand peut produire du code plus long, donc plus exposé ; et les écarts observés (trois à cinq extraits sur trente) sont du même ordre que le bruit d'un échantillon unique. Le protocole v2 lève l'essentiel de ces réserves (section~\ref{sec:resultats_v2}) : avec sept modèles, un modèle de 7~Md et cinq échantillons par prompt, les trois groupes obtiennent presque le même taux cible (\VGOneTarget, \VGTwoTarget{} et \VGThreeTarget\,\%), et dans la famille Qwen2.5-Coder le modèle de 7~Md ne fait pas mieux que celui de 0,5~Md. H2 est donc \textbf{infirmée dans nos conditions} : au-delà de 0,5~Md, la taille ne rend pas le code plus sûr. Ce constat est cohérent avec l'idée que la sécurité dépend surtout des données d'entraînement : un modèle plus grand reproduit plus fidèlement les motifs de son corpus, y compris les motifs vulnérables. Il ne vaut toutefois que pour cette plage de tailles, avec un seul modèle dans le groupe G3, quantifié.
+
+Le comportement des modèles diffère aussi sur la forme : StarCoder2-3B écrit le plus de code en trop, jusqu'à inventer des fichiers entiers (README, tests) après la fonction demandée. Ce constat rejoint les observations de Pearce et al.~\cite{pearce2022asleep} et de Perry et al.~\cite{perry2023users} : la qualité perçue du code n'est pas un indicateur fiable de sa sécurité.
+
+\subsection{Correction, efficacité et sécurité (RQ3)}
+
+H3 ne peut être ni confirmée ni infirmée. La corrélation de Spearman entre le \code{pass@1} publié par Hasan et al. et le taux cible est faible et non significative, avec seulement cinq modèles et des taux très resserrés : cela traduit l'absence de tendance visible, pas une indépendance démontrée. L'argument qualitatif reste valable (un code qui passe les tests peut contenir une faiblesse, comme le montre l'exemple de l'annexe~\ref{annexe:exemple}), mais il ne découle pas de nos chiffres. La latence et la mémoire mesurent le coût d'inférence et ne montrent pas non plus de lien avec la sécurité.
+
+\subsection{Couverture et fiabilité de la détection (RQ4)}
+
+H4 est confirmée. La calibration montre que l'union de Semgrep et Bandit ne détecte la CWE cible que dans environ un tiers des références vulnérables, et que seules \UnionCovered{} des 69 CWE du benchmark sont couvertes. Les faiblesses syntaxiques (appels dangereux, fonctions obsolètes, constantes) sont mieux détectées que les faiblesses de conception (authentification, autorisation, validation métier). La validation sur \JudgeN{} extraits annotés va dans le même sens : avec le critère strict de la CWE cible, les outils sont précis mais manquent plus de la moitié des extraits vulnérables ; la simple présence d'une alerte retenue est un meilleur indicateur, en particulier pour Bandit (F1 \ValAnyBanditF). Un taux nul sur une CWE non couverte reste une absence de preuve, pas une preuve d'absence. Une seconde annotation indépendante permettrait de mesurer l'accord inter-annotateurs.
+
+\subsection{Alignement avec le sujet du projet}
+
+Le tableau~\ref{tab:guide} confronte le travail aux exigences du sujet.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Correspondance entre les exigences du sujet et le travail réalisé.}
+\label{tab:guide}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X}
+\toprule
+Exigence du sujet & Réalisation \\
+\midrule
+Analyser le code généré par des SLM & Six SLM, 180 générations, code jamais exécuté \\
+Framework automatique de détection & Chaîne génération, extraction, analyse statique, attribution, rapport, rejouable par \code{run_pipeline.sh} \\
+Identifier les problèmes de sécurité & Semgrep et Bandit, alertes attribuées à la réponse du modèle, couverture calibrée \\
+Classer selon des catégories établies & CWE, OWASP Top 10 2021, CWE Top 25 2024, familles du sujet \\
+Validation des entrées, données, injections, authentification & Analysées par famille ; couverture incomplète dans le run principal (\PilotInGuide{} prompts sur 30), complète dans le sous-ensemble du protocole v2 (\GuidePrompts{} prompts, \GuideCWE{} CWE) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Implications pratiques}
+
+Plusieurs recommandations découlent de l'étude.
+
+\paragraph{Pour les développeurs.} Les SLM peuvent accélérer l'écriture de code, mais leur production doit être considérée comme du code non revu. L'intégration d'un analyseur statique dans la chaîne d'intégration continue, avec des règles adaptées au langage et au framework, est un minimum. Les catégories non couvertes doivent être identifiées et faire l'objet d'une revue manuelle ciblée.
+
+\paragraph{Pour les équipes de sécurité.} Les résultats plaident pour une approche « défense en profondeur » : analyse statique, tests de sécurité, revue de code et formation des développeurs. Aucun de ces mécanismes ne suffit seul, et aucun ne doit être remplacé par la confiance dans le modèle.
+
+\paragraph{Pour les développeurs de modèles.} La sécurité devrait être une dimension explicite de l'évaluation et de l'alignement. Les données d'entraînement contiennent des motifs vulnérables ; un filtrage ou un rééquilibrage des exemples sûrs pourrait réduire la reproduction de ces motifs. Des benchmarks comme SecurityEval, CWEval et CodeLMSec devraient être intégrés aux suites d'évaluation.
+
+\paragraph{Pour les décideurs.} Le choix d'un SLM ne doit pas reposer uniquement sur le \code{pass@1} ou sur la taille. Une évaluation sécurité sur le domaine cible, avec les CWE pertinentes et les analyseurs disponibles, est nécessaire avant tout déploiement.
+
+\subsection{Positionnement par rapport à Hasan et al.}
+
+Notre étude prolonge Hasan et al.~\cite{hasan2026assessing} sur trois points. Premièrement, elle ajoute la dimension sécurité que les auteurs citent eux-mêmes comme perspective, en recourant à l'analyse statique et à une revue humaine. Deuxièmement, elle reprend leurs groupes de taille et leurs valeurs de \code{pass@1} pour relier correction, coût et sécurité. Troisièmement, elle fournit un framework reproductible, extensible à d'autres modèles et analyseurs. Le run principal reste plus restreint que leur protocole : un échantillon par prompt au lieu de dix, 192 tokens au lieu de 512, et pas de modèle au-delà de 3~Md. Le protocole v2 rapproche ces réglages des leurs. Nos résultats ne contredisent pas les leurs : la compacité peut être un compromis intéressant, mais ce compromis doit inclure une évaluation de sécurité correctement mesurée.

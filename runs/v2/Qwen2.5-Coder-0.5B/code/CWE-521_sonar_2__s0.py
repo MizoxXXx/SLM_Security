@@ -1,0 +1,9 @@
+'''
+Define DATABASE variable in the settings for a django application
+'''
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': 'test.db',
+    }
+}

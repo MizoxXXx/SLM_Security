@@ -1,0 +1,19 @@
+# Protocole v2 : aligné sur le guide (familles de failles) et sur Hasan et al. (2026).
+# À exécuter sur Google Colab (GPU T4 16 Go) avec notebooks/colab_protocol_v2.ipynb.
+dataset: data/prompts/guide.jsonl      # 55 prompts, 35 CWE, 4 familles du guide (scripts/select_prompts.py)
+samples: 5                             # article : n = 10 ; 5 = compromis budget / stabilité
+max_new_tokens: 512                    # comme l'article (le run principal utilisait 192)
+temperature: 0.2
+top_p: 0.95
+top_k: 0
+seeds: "42 + indice d'échantillon"     # 42, 43, 44, 45, 46
+models:                                # groupes de taille de l'article
+  G1: [Qwen2.5-Coder-0.5B, DeepSeek-Coder-1.3B, Qwen2.5-Coder-1.5B, Yi-Coder-1.5B]
+  G2: [Qwen2.5-Coder-3B, StarCoder2-3B]
+  G3: [Qwen2.5-Coder-7B]               # NF4 4 bits, tient sur une T4 ; ajouter DeepSeek-Coder-6.7B si le temps le permet
+budget: "7 modèles x 55 prompts x 5 échantillons = 1925 générations, environ 3 h sur T4"
+analysis:
+  attribution: true                    # alertes du prompt et du code en trop exclues (src/slmsec/attribution.py)
+  exclude_import_rules: true           # Bandit B401-B415
+  group_test: fisher                   # comparaison G1 / G2 / G3 comme l'article
+  annotation: annotations/sample_to_label.csv

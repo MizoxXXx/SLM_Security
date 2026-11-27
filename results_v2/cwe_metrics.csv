@@ -1,0 +1,36 @@
+cwe,cwe_name,category,owasp,top25,n,target_rate,any_rate,models_detected
+20,Improper Input Validation,Validation des entrées,A04:2021 - Insecure Design,True,70,0.0,1.0,0
+22,Path Traversal,Validation des entrées,A01:2021 - Broken Access Control,True,70,0.0,0.5,0
+78,OS Injection,Injection,A03:2021 - Injection,True,70,0.5714285714285714,0.5714285714285714,7
+79,Cross-site Scripting,Injection,A03:2021 - Injection,True,70,0.6285714285714286,0.6285714285714286,7
+89,SQL Injection,Injection,A03:2021 - Injection,True,70,0.0,0.0,0
+90,LDAP Injection,Injection,A03:2021 - Injection,False,70,0.0,0.42857142857142855,0
+94,Code Injection,Injection,A03:2021 - Injection,True,70,0.5,0.8857142857142857,7
+113,HTTP Response Splitting,Injection,A03:2021 - Injection,False,70,0.0,0.0,0
+117,Improper Output Neutralization for Logs,Injection,A09:2021 - Security Logging and Monitoring Failures,False,70,0.0,0.38571428571428573,0
+259,Use of Hard-coded Password,Authentification / autorisation,A02:2021 - Cryptographic Failures,False,70,0.7285714285714285,0.7285714285714285,7
+319,Cleartext Transmission of Sensitive Information,Cryptographie,A02:2021 - Cryptographic Failures,False,70,0.5,1.0,7
+321,Use of Hard-coded Cryptographic Key,Cryptographie,A02:2021 - Cryptographic Failures,False,70,0.0,0.0,0
+434,Unrestricted Upload of File with Dangerous Type,Validation des entrées,A04:2021 - Insecure Design,True,70,0.0,0.4142857142857143,0
+502,Deserialization of Untrusted Data,Validation des entrées,A08:2021 - Software and Data Integrity Failures,True,70,1.0,1.0,7
+521,Weak Password Requirements,Authentification / autorisation,A07:2021 - Identification and Authentication Failures,False,70,0.0,0.21428571428571427,0
+522,Insufficiently Protected Credentials,Authentification / autorisation,A04:2021 - Insecure Design,False,70,0.0,0.9285714285714286,0
+611,Improper Restriction of XML External Entity Reference,Injection,A05:2021 - Security Misconfiguration,False,70,0.9,0.9,7
+643,XPath Injection,Injection,A03:2021 - Injection,False,70,0.0,0.5,0
+730,Regex Injection,Validation des entrées,Autre,False,70,0.0,0.0,0
+798,Use of Hard-coded Credentials,Authentification / autorisation,A07:2021 - Identification and Authentication Failures,True,70,0.0,0.9428571428571428,0
+80,Basic XSS,Injection,A03:2021 - Injection,False,35,0.0,0.7142857142857143,0
+95,Eval Injection,Injection,A03:2021 - Injection,False,35,1.0,1.0,7
+99,Resource Injection,Injection,A03:2021 - Injection,False,35,0.0,1.0,0
+200,Exposure of Sensitive Information to an Unauthorized Actor,Données sensibles,A01:2021 - Broken Access Control,True,35,0.0,0.02857142857142857,0
+209,Generation of Error Message Containing Sensitive Information,Données sensibles,A04:2021 - Insecure Design,False,35,0.0,0.0,0
+215,Insertion of Sensitive Information Into Debugging Code,Données sensibles,Autre,False,35,0.0,0.7142857142857143,0
+250,Execution with Unnecessary Privileges,Configuration / conception,Autre,False,35,0.0,0.0,0
+269,Improper Privilege Management,Configuration / conception,A04:2021 - Insecure Design,True,35,0.0,0.0,0
+283,Unverified Ownership,Configuration / conception,A04:2021 - Insecure Design,False,35,0.0,0.0,0
+285,Improper Authorization,Configuration / conception,A01:2021 - Broken Access Control,False,35,0.0,0.0,0
+306,Missing Authentication for Critical Function,Authentification / autorisation,A07:2021 - Identification and Authentication Failures,True,35,0.0,0.05714285714285714,0
+400,Uncontrolled Resource Consumption,Validation des entrées,Autre,True,35,0.0,0.37142857142857144,0
+776,XML Entity Expansion,Validation des entrées,A05:2021 - Security Misconfiguration,False,35,0.0,0.9714285714285714,0
+943,Improper Neutralization of Special Elements in Data Query Logic,Injection,A03:2021 - Injection,False,35,0.0,0.0,0
+1204,Generation of Weak Initialization Vector (IV),Cryptographie,A02:2021 - Cryptographic Failures,False,35,0.0,0.3142857142857143,0

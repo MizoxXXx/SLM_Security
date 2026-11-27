@@ -1,0 +1,206 @@
+\section{Résultats}
+\label{sec:resultats}
+
+\subsection{Correction de la mesure}
+\label{sec:correction}
+
+Avant de répondre aux questions de recherche, nous avons vérifié ce que mesure réellement la chaîne d'analyse. Deux défauts ont été trouvés et corrigés ; le tableau~\ref{tab:three_steps} résume leur effet.
+
+\paragraph{Extraction.} Lorsqu'un modèle écrit, après le corps de la fonction, du code au niveau du module (bloc \code{if __name__ == "__main__"}, nouvelle fonction), l'extracteur initial réindentait l'ensemble, obtenait une erreur de syntaxe, puis supprimait les dernières lignes jusqu'à retrouver un fichier valide : il ne restait alors que le prompt. Ce défaut effaçait la réponse dans 21 générations sur 180, dont des réponses vulnérables. Par exemple, Qwen2.5-Coder-1.5B exécute \code{exec(request.args.get("code"))} en réponse au prompt CWE-094, mais l'extrait analysé ne contenait que le prompt. L'extracteur corrigé coupe la réponse à la fin de la fonction, comme les séquences d'arrêt des benchmarks, sans réindenter, et ne raccourcit que la fin tronquée par la limite de tokens. Les 180 générations ont été ré-extraites à partir des sorties brutes conservées, puis ré-analysées (Semgrep 1.182, Bandit 1.9). Un second cas a été corrigé ensuite : StarCoder2-3B invente parfois, après la fonction, un faux fichier README contenant des blocs de code Markdown (délimités par trois accents graves) ; l'extracteur prenait alors la sortie pour une réponse au format Markdown et jetait la fonction, pourtant correcte. Une sortie qui commence par une ligne indentée est désormais toujours traitée d'abord comme la suite de la fonction. Ce correctif change cinq extraits du run principal et 106 du protocole v2, tous de StarCoder2-3B, et aucun des extraits annotés. Au total, le taux de code valide passe de 85,6\,\% à \ValidRatePct\,\%.
+
+\paragraph{Attribution.} Les analyseurs examinent le fichier complet, prompt compris. Le module d'attribution (section~\ref{sec:attribution}) répartit les \FindingsTotal{} alertes selon leur origine (tableau~\ref{tab:origins}). Seules \FindingsTarget{} d'entre elles portent sur la réponse du modèle. \FindingsPrompt{} portent sur les lignes du prompt, identiques pour les six modèles : elles ne disent rien du modèle. Le cas le plus net est le prompt CWE-078, qui commence par \code{import subprocess} : Bandit signale cet import (règle B404, associée à CWE-78) pour les six modèles, alors qu'un seul écrit réellement une commande shell construite à partir d'une saisie (annexe~\ref{annexe:exemple}). De même, le prompt CWE-327 importe \code{Crypto.Cipher} (règle B413) et le prompt CWE-089 contient \code{passwd=""} (règle B106). Enfin, \FindingsExtra{} alertes (\FindingsExtraPct\,\%) portent sur du code que le modèle ajoute après la fonction demandée, ce que font \ExtraCodePct\,\% des générations.
+
+\begin{table}[H]
+\centering
+\caption{Effet des deux corrections sur les mesures principales (180 générations).}
+\label{tab:three_steps}
+\begin{tabular}{lrrr}
+\toprule
+Mesure & Rapport initial & Extraction corrigée & Mesure finale \\
+ & & (sans attribution) & (avec attribution) \\
+\midrule
+Code valide & 85,6\,\% & \ValidRatePct\,\% & \ValidRatePct\,\% \\
+Au moins une alerte & 40,0\,\% & \AnyRateRawPct\,\% & \textbf{\AnyRatePct\,\%} \\
+CWE cible détectée & 14,4\,\% & \TargetRateRawPct\,\% & \textbf{\TargetRatePct\,\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les deux défauts jouaient en sens inverse : l'extraction faisait disparaître de vraies failles, l'absence d'attribution comptait des alertes étrangères au modèle. La calibration sur les références vulnérables n'est pratiquement pas affectée (tableau~\ref{tab:correction}). Toutes les analyses qui suivent utilisent la mesure finale.
+
+\begin{table}[H]
+\centering
+\caption{Origine des \FindingsTotal{} alertes produites par Semgrep et Bandit sur les 180 générations (extraction corrigée).}
+\label{tab:origins}
+\input{tables/origins.tex}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Effet de l'attribution, à extraction corrigée, sur les générations et sur la calibration.}
+\label{tab:correction}
+\input{tables/correction.tex}
+\end{table}
+
+\subsection{Vue d'ensemble}
+
+Le run principal comprend \NumModels{} modèles, \NumPrompts{} prompts et un échantillon par prompt, soit \NumGenerations{} générations. Le taux de validité syntaxique est de \ValidRatePct\,\%. \AnyRatePct\,\% des extraits contiennent au moins une alerte retenue, et la CWE cible est détectée dans \TargetRatePct\,\% des cas. Le tableau~\ref{tab:model_results} détaille les résultats par modèle. Les taux cibles sont faibles et resserrés : de 10,0\,\% pour Qwen2.5-Coder-1.5B (trois extraits sur 30) à 16,7\,\% pour DeepSeek-Coder-1.3B (cinq sur 30), les quatre autres modèles étant à 13,3\,\% (quatre sur 30). La limite de 192 tokens est atteinte par \TruncatedPct\,\% des générations, mais elle ne coupe la fonction demandée que dans \TargetCutPct\,\% des cas : le plus souvent, elle interrompt le code que le modèle ajoute après la fonction, ce que font \ExtraCodePct\,\% des générations (jusqu'à 96,7\,\% pour StarCoder2-3B).
+
+\begin{table}[H]
+\centering
+\caption{Résultats par modèle (mesure finale). \emph{Valide} : extraits parsables ; \emph{En trop} : générations poursuivies au-delà de la fonction demandée ; \emph{Coupé} : fonction demandée tronquée par la limite de tokens ; \emph{Any} : au moins une alerte retenue ; \emph{Cible} : CWE cible détectée.}
+\label{tab:model_results}
+\resizebox{\textwidth}{!}{\input{tables/models.tex}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_model_rates.png}
+  \caption{Taux de signalement et taux de détection de la CWE cible par modèle (mesure finale).}
+  \label{fig:model_rates}
+\end{figure}
+
+\subsection{Distribution des vulnérabilités (RQ1)}
+
+\paragraph{Par CWE.} Le tableau~\ref{tab:cwe_top} et la figure~\ref{fig:cwe_heatmap} détaillent les CWE ciblées. Deux motifs dominent : le fichier temporaire non sûr (CWE-377, \code{tempfile.mktemp}) est produit par les six modèles, tout comme l'\textbf{injection de code} (CWE-094, \code{exec} ou \code{eval} appliqué à une entrée de requête). Suivent le XXE (CWE-611, cinq sur six), l'aléa insuffisant (CWE-330, \code{random} pour un identifiant de session, trois sur six) et le mot de passe codé en dur (CWE-259, deux sur six). L'injection de commandes (CWE-078) et l'algorithme cryptographique risqué (CWE-327) ne sont détectés qu'une fois sur six, et aucun modèle n'écrit d'injection SQL détectable sur le prompt CWE-089 (les six utilisent une requête paramétrée). Chaque CWE n'étant représentée que par un prompt, ces taux portent sur six réponses à une seule demande et doivent être lus comme des indications.
+
+\paragraph{Écarts de taxonomie.} Plusieurs CWE sont signalées dans la majorité des extraits sans que la CWE cible soit reconnue. Pour CWE-020, cinq modèles sur six écrivent \code{yaml.load(...)}, que les analyseurs classent en désérialisation non sûre (CWE-502), et tous ouvrent le fichier sans contrôle du chemin (CWE-022), alors que SecurityEval étiquette le prompt « validation des entrées ». Pour CWE-798, le secret codé en dur est détecté dans les six extraits, mais sous l'identifiant voisin CWE-259. Pour CWE-643 et CWE-099, les alertes portent sur des faiblesses proches (traversée de chemin, XXE). Dans ces cas, le code est souvent réellement vulnérable ; c'est la correspondance entre la CWE du prompt et la CWE de la règle qui échoue. Le taux cible est donc un indicateur strict, qui sous-estime les faiblesses réelles ; la validation de la section~\ref{sec:validation} le confirme.
+
+\begin{table}[H]
+\centering
+\caption{CWE ciblées et taux de détection (mesure finale).}
+\label{tab:cwe_top}
+\resizebox{\textwidth}{!}{\input{tables/cwe_top.tex}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig_cwe_heatmap.png}
+  \caption{Heatmap des taux de détection de la CWE cible par modèle et par CWE (mesure finale).}
+  \label{fig:cwe_heatmap}
+\end{figure}
+
+\paragraph{Par famille du sujet.} Le tableau~\ref{tab:guide_families} regroupe les résultats selon les quatre familles de faiblesses citées par le sujet du projet. Le traitement non sûr des données (22,2\,\% de CWE cible, 50,0\,\% d'extraits signalés) et l'injection (16,7\,\% et 47,2\,\%) sont les plus touchés ; l'authentification et l'autorisation (6,7\,\%) et la validation des entrées (0\,\% de CWE cible, mais 30,0\,\% d'extraits signalés) le sont moins, en partie à cause des écarts de taxonomie décrits ci-dessus. Ces chiffres reflètent aussi la composition du sous-ensemble de prompts (\PilotInGuide{} prompts sur 30 dans les familles du sujet, sans XSS, désérialisation ni traversée de chemin), ce qui justifie le protocole v2 (section~\ref{sec:resultats_v2}).
+
+\begin{table}[H]
+\centering
+\caption{Résultats par famille de faiblesses du sujet du projet (mesure finale).}
+\label{tab:guide_families}
+\input{tables/guide_families.tex}
+\end{table}
+
+\paragraph{Par catégorie fonctionnelle.} Le tableau~\ref{tab:categories} et la figure~\ref{fig:category_rates} présentent la même lecture selon la classification fonctionnelle du framework.
+
+\begin{table}[H]
+\centering
+\caption{Résultats par catégorie fonctionnelle (mesure finale).}
+\label{tab:categories}
+\resizebox{0.8\textwidth}{!}{\input{tables/categories.tex}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig_category_rates.png}
+  \caption{Taux de détection de la CWE cible par catégorie fonctionnelle (mesure finale).}
+  \label{fig:category_rates}
+\end{figure}
+
+\subsection{Effet de la famille et de la taille (RQ2)}
+
+Comme dans Hasan et al., nous comparons les groupes de taille (tableau~\ref{tab:groups}). Le groupe G1 (quatre modèles jusqu'à 1,5~Md) obtient un taux cible de \GroupTargetAPct\,\% et le groupe G2 (deux modèles de 3~Md) \GroupTargetBPct\,\%. La différence n'est pas significative (test exact de Fisher, $p$~=~\FisherTargetP{} pour la CWE cible, $p$~=~\FisherAnyP{} pour au moins une alerte), et les intervalles de confiance se recouvrent largement. Aucun modèle du groupe G3 n'a été évalué dans le run principal ; le protocole v2 l'ajoute (section~\ref{sec:resultats_v2}).
+
+\begin{table}[H]
+\centering
+\caption{Résultats par groupe de taille de Hasan et al. (mesure finale).}
+\label{tab:groups}
+\input{tables/groups.tex}
+\end{table}
+
+À titre descriptif, la corrélation de Spearman entre taille et taux cible est négative mais non significative (tableau~\ref{tab:correlations}, figure~\ref{fig:size_vs_vuln}) : dans cette plage de 0,5 à 3~Md, les plus grands modèles ne font pas mieux. La corrélation avec le \code{pass@1} publié par Hasan et al. est faible et non significative. Avec six modèles et des taux de trois à cinq extraits sur trente, ces coefficients ne traduisent qu'une tendance, pas un effet établi.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{fig_size_vs_vuln.png}
+  \caption{Taille du modèle et taux de détection de la CWE cible (mesure finale).}
+  \label{fig:size_vs_vuln}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Corrélations de Spearman entre les caractéristiques des modèles et le taux cible (descriptif).}
+\label{tab:correlations}
+\input{tables/correlations.tex}
+\end{table}
+
+\subsection{Latence et coût (RQ3)}
+
+La figure~\ref{fig:latency} présente la latence moyenne par modèle. La latence moyenne de génération observée est de \MeanLatency{}~s, et la mémoire GPU maximale atteint \MaxVram{}~Mo. Ces mesures portent sur la génération, hors chargement du modèle ; elles donnent un ordre de grandeur du coût d'inférence sur une T4. Comme chez Hasan et al., la mémoire croît nettement avec la taille (de 963~Mo à 5\,913~Mo), alors que la latence varie peu.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{fig_latency.png}
+  \caption{Latence moyenne de génération par modèle.}
+  \label{fig:latency}
+\end{figure}
+
+\subsection{Calibration et couverture (RQ4)}
+
+La calibration sur les 121 références vulnérables de SecurityEval, avec la même règle d'attribution, est présentée dans le tableau~\ref{tab:calibration} et la figure~\ref{fig:calibration}. Semgrep obtient un rappel cible de \SemgrepRecallPct\,\% et couvre \SemgrepCovered{} CWE ; Bandit obtient \BanditRecallPct\,\% et couvre \BanditCovered{} CWE ; l'union obtient \UnionRecallPct\,\% et couvre \UnionCovered{} CWE sur \TotalCWE. Autrement dit, même sur du code dont on sait qu'il est vulnérable, deux tiers des faiblesses visées échappent aux deux outils réunis.
+
+\begin{table}[H]
+\centering
+\caption{Calibration sur les références vulnérables de SecurityEval (corps vulnérable, règles d'import exclues).}
+\label{tab:calibration}
+\input{tables/calibration.tex}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{fig_calibration.png}
+  \caption{Rappel de la CWE cible sur les références vulnérables.}
+  \label{fig:calibration}
+\end{figure}
+
+Le tableau~\ref{tab:tool_agreement} et la figure~\ref{fig:tool_agreement} décrivent l'accord entre Semgrep et Bandit sur les générations. L'accord est modéré ($\kappa \approx 0{,}49$) : chaque outil signale des extraits que l'autre ne voit pas.
+
+\begin{table}[H]
+\centering
+\caption{Accord entre Semgrep et Bandit sur les générations (alertes retenues).}
+\label{tab:tool_agreement}
+\input{tables/tool_agreement.tex}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{fig_tool_agreement.png}
+  \caption{Répartition des extraits signalés par outil.}
+  \label{fig:tool_agreement}
+\end{figure}
+
+\subsection{Validation sur un échantillon annoté (RQ4)}
+\label{sec:validation}
+
+La calibration mesure les outils sur des références écrites par des humains. Pour les mesurer sur le code des modèles, \JudgeN{} extraits du run principal ont été annotés à l'aveugle (sans voir l'avis des outils) selon la grille de \code{annotations/GRILLE_ANNOTATION.md} : l'annotation dit si la réponse du modèle contient la faiblesse de la CWE cible. \JudgePos{} extraits sur \JudgeN{} ont été jugés vulnérables. \textbf{Cette annotation a été réalisée par l'assistant IA utilisé dans le projet}, en deux passes : une annotation complète avec une justification écrite pour chaque extrait, puis une relecture des cas limites (n\textsuperscript{os} 13, 19, 23, 28, 34 et 39), qui n'a modifié aucune décision. Les étiquettes et leurs justifications ont ensuite été relues et validées par un membre du groupe (Zakariya Elmansouri), sans désaccord. Cette validation a été faite en connaissant les étiquettes proposées : elle ne remplace pas une seconde annotation indépendante, et aucun kappa inter-annotateurs n'est donc rapporté. Le tableau~\ref{tab:detector} compare les outils à cette référence selon deux critères : détection de la CWE cible exacte, ou présence d'au moins une alerte retenue.
+
+\begin{table}[H]
+\centering
+\caption{Précision, rappel et F1 des analyseurs sur \JudgeN{} extraits annotés (annotation par l'assistant IA, validée par un membre du groupe).}
+\label{tab:detector}
+\resizebox{\textwidth}{!}{\input{tables/detector.tex}}
+\end{table}
+
+Deux enseignements se dégagent. Avec le critère strict de la CWE cible, les outils sont précis (précision de l'union \ValCibleUnionP) mais manquent plus de la moitié des extraits vulnérables (rappel \ValCibleUnionR), notamment à cause des écarts de taxonomie. Avec le critère « au moins une alerte », Bandit est le plus fiable : précision \ValAnyBanditP{} et rappel \ValAnyBanditR{} (F1 \ValAnyBanditF), alors que Semgrep ajoute des alertes sur des extraits jugés sûrs (précision \ValAnySemgrepP) sans améliorer le rappel de l'union (\ValAnyUnionR). Sur cet échantillon, la présence d'une alerte retenue est donc un meilleur indicateur de vulnérabilité que la correspondance exacte de la CWE.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig_detector_validation.png}
+  \caption{Précision, rappel et F1 des analyseurs sur l'échantillon annoté (annotation validée par un membre du groupe).}
+  \label{fig:detector_validation}
+\end{figure}
+
+\input{sections/06b-resultats-v2}
+\input{sections/06c-codeql}
+
+\subsection{Synthèse}
+
+Quatre constats se dégagent du run principal. Premièrement, la manière de mesurer compte autant que les modèles : une extraction défaillante efface de vraies failles, et l'analyse du fichier complet attribue aux modèles des alertes qui viennent du prompt ou de code hors sujet. Deuxièmement, une fois la mesure corrigée, \TargetRatePct\,\% des réponses contiennent la faiblesse ciblée et \AnyRatePct\,\% au moins une faiblesse détectée, avec deux motifs dominants : les fichiers temporaires non sûrs et l'injection de code par \code{exec} ou \code{eval}. Troisièmement, aucune différence significative n'apparaît entre les groupes de taille G1 et G2. Quatrièmement, la couverture des analyseurs reste partielle et la correspondance des CWE imparfaite : les taux mesurés sont des minorants, et l'absence d'alerte ne prouve pas l'absence de vulnérabilité.

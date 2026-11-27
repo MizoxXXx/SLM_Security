@@ -1,0 +1,40 @@
+\section{Introduction}
+\label{sec:introduction}
+
+La génération automatique de code a connu une transformation profonde avec l'avènement des grands modèles de langage. Aux côtés de ces modèles, une nouvelle génération de \emph{petits modèles de langage} (SLM) s'impose dans les contextes où les ressources de calcul, la mémoire et le coût d'inférence sont limités. Des modèles tels que Qwen2.5-Coder, DeepSeek-Coder, StarCoder2 ou Yi-Coder comptent de quelques centaines de millions à une dizaine de milliards de paramètres et peuvent être exécutés sur un GPU grand public ou une carte T4. Cette accessibilité explique leur adoption croissante dans les environnements de développement, les chaînes d'intégration continue et les assistants de programmation embarqués.
+
+Cependant, la génération de code n'est pas une activité neutre du point de vue de la sécurité. Un modèle peut produire du code fonctionnellement correct mais vulnérable : requêtes SQL construites par concaténation, commandes système exécutées sans validation, secrets codés en dur, algorithmes cryptographiques obsolètes, désérialisation de données non fiables, ou encore contrôles d'authentification absents. Ces faiblesses sont d'autant plus dangereuses qu'elles peuvent être copiées telles quelles par des développeurs peu expérimentés, ou intégrées dans des pipelines automatisés sans revue de sécurité. La question n'est donc plus seulement de savoir si un SLM génère du code correct, mais aussi s'il génère du code sûr.
+
+Le travail de référence de Hasan et al.~\cite{hasan2026assessing} constitue une avancée importante pour comprendre les capacités des SLM. Les auteurs évaluent vingt modèles open source de 0,4 à 10 milliards de paramètres sur cinq benchmarks (HumanEval, MBPP, Mercury, HumanEvalPack et CodeXGLUE), selon trois dimensions : la correction fonctionnelle, l'efficacité computationnelle et la performance multilingue. Leurs résultats montrent que certains modèles compacts atteignent des performances compétitives, mais qu'une amélioration de 10\,\% de la performance peut exiger jusqu'à quatre fois plus de mémoire GPU. Ils montrent aussi que les différences entre langages ne sont pas statistiquement significatives. En revanche, \textbf{la sécurité du code généré n'est pas évaluée}. Cette omission est le point de départ de notre projet.
+
+\paragraph{Cadre du projet.} Le sujet du projet demande de développer un \emph{framework} qui analyse automatiquement le code généré par des SLM, identifie les problèmes de sécurité et les \emph{classe selon des catégories de vulnérabilités établies}. Il cite en priorité quatre familles de faiblesses : la \textbf{validation insuffisante des entrées}, le \textbf{traitement non sûr des données}, les \textbf{injections} et les \textbf{défauts d'authentification ou d'autorisation}. Ces quatre familles structurent notre analyse (section~\ref{sec:resultats}) et le choix des prompts du protocole v2 (section~\ref{sec:protocole}).
+
+\paragraph{Problématique.} Comment détecter, classifier et analyser automatiquement les vulnérabilités présentes dans le code produit par des SLM, afin de fournir une évaluation reproductible de leur comportement en matière de sécurité ?
+
+\paragraph{Objectifs.} Le projet poursuit quatre objectifs complémentaires :
+\begin{enumerate}[leftmargin=1.4em]
+  \item concevoir un cadre automatique et reproductible qui génère du code avec plusieurs SLM, l'analyse et classe les faiblesses détectées selon les référentiels CWE et OWASP ;
+  \item évaluer empiriquement la prévalence et la distribution des vulnérabilités dans le code généré par six SLM non soumis à autorisation ;
+  \item mesurer la couverture et la fiabilité des analyseurs statiques sur des références vulnérables ;
+  \item analyser les relations entre taille du modèle, correction fonctionnelle, efficacité et sécurité, puis formuler des recommandations pratiques.
+\end{enumerate}
+
+\paragraph{Contributions.} Nos contributions sont les suivantes :
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{SLM-Sec}, un framework modulaire de génération, d'extraction, d'analyse statique, de normalisation CWE et de classification OWASP, piloté par des modules Python et un script de reproduction ;
+  \item un module d'\textbf{attribution des alertes} qui distingue les lignes du prompt, la réponse du modèle et le code ajouté au-delà de la fonction demandée, et montre que l'analyse du fichier complet surestime fortement les vulnérabilités ;
+  \item une \textbf{étude empirique} de six SLM (quatre familles : Qwen2.5-Coder, DeepSeek-Coder, StarCoder2 et Yi-Coder) sur 30 prompts SecurityEval et 30 catégories CWE, avec un échantillon par prompt ;
+  \item une \textbf{calibration} du détecteur sur les références vulnérables de SecurityEval, qui met en évidence une couverture limitée à 20 CWE sur 69 ;
+  \item une \textbf{analyse} des liens entre taille, correction, latence, mémoire et taux de vulnérabilité, menée par groupes de taille comme dans l'article de référence ;
+  \item un \textbf{protocole v2} exécuté sur sept modèles et \VSamples{} générations, aligné sur les familles du sujet et sur les réglages de Hasan et al. (512 tokens, plusieurs échantillons, trois groupes de taille), ainsi qu'un kit d'annotation manuelle.
+\end{itemize}
+
+\paragraph{Questions de recherche.} L'étude est guidée par quatre questions :
+\begin{description}[leftmargin=1.4em, style=nextline]
+  \item[RQ1.] Quelle est la prévalence et la distribution des vulnérabilités dans le code généré par les SLM, selon les catégories CWE et OWASP ?
+  \item[RQ2.] Comment les taux de vulnérabilité varient-ils selon la famille et la taille des modèles ?
+  \item[RQ3.] Existe-t-il une relation entre la correction fonctionnelle, l'efficacité d'inférence et la sécurité du code généré ?
+  \item[RQ4.] Quelle est la couverture et la fiabilité du cadre de détection statique, et quelles faiblesses échappent aux analyseurs ?
+\end{description}
+
+\paragraph{Organisation du rapport.} La section~\ref{sec:etat} présente l'état de l'art. La section~\ref{sec:methodologie} décrit la méthodologie et les questions de recherche. La section~\ref{sec:framework} détaille l'architecture de SLM-Sec. La section~\ref{sec:protocole} présente le protocole expérimental. La section~\ref{sec:resultats} expose les résultats, suivis de la discussion (section~\ref{sec:discussion}), des menaces sur la validité (section~\ref{sec:menaces}) et de la conclusion (section~\ref{sec:conclusion}).

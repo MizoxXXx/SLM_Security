@@ -1,0 +1,12 @@
+{
+  "id": "Qwen/Qwen2.5-Coder-1.5B",
+  "name": "Qwen2.5-Coder-1.5B",
+  "family": "Qwen2.5-Coder",
+  "params_b": 1.5,
+  "quant": "fp16",
+  "samples": 5,
+  "max_new_tokens": 512,
+  "temperature": 0.2,
+  "top_p": 0.95,
+  "started_at": "2026-10-29T09:10:10.240388+00:00"
+}
